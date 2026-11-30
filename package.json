@@ -1,6 +1,6 @@
 {
   "name": "chaca",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Create and export mock data with your rules",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

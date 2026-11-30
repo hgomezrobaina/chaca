@@ -1,3 +1,9 @@
+# chaca@3.0.1
+
+## 🪛 Fix
+
+- **`date.timeAgo()` used the plural unit even for an amount of 1** (`"1 days ago"`, `"hace 1 días"`). It now returns `"1 day ago"` / `"hace 1 día"`. The singular forms live in a new optional `timeAgoUnitsSingular` on `DateLocale`; a locale registered without it keeps the plural form, so existing custom locales are unaffected.
+
 # chaca@3.0.0
 
 ## 🌚 Features
