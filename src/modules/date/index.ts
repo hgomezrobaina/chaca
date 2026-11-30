@@ -323,9 +323,14 @@ export class DateModule {
       select: (locale) => locale.date,
     });
 
+    const unitNames =
+      amount === 1 && dateLocale.timeAgoUnitsSingular
+        ? dateLocale.timeAgoUnitsSingular
+        : dateLocale.timeAgoUnits;
+
     return dateLocale.timeAgoTemplate
       .replace("{amount}", `${amount}`)
-      .replace("{unit}", dateLocale.timeAgoUnits[unit] ?? unit);
+      .replace("{unit}", unitNames[unit] ?? unit);
   }
 
   private timeAgoRange(unit: TimeUnits): { min: number; max: number } {

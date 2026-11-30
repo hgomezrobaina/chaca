@@ -65,7 +65,7 @@ describe("default locale, nothing registered", () => {
     expect(modules.date.constants.months.en).include(modules.date.month());
     expect(modules.date.constants.weekDays.en).include(modules.date.weekDay());
     expect(modules.date.timeAgo()).toMatch(
-      /^\d+ (years|seconds|minutes|days|hours|months) ago$/,
+      /^\d+ (years?|seconds?|minutes?|days?|hours?|months?) ago$/,
     );
   });
 
