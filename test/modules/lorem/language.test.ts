@@ -5,7 +5,7 @@ import { LocaleDefinition } from "../../../src/core/locale/locale";
 
 /**
  * A locale built from `en`, overriding only `lorem.words`. The real `es`
- * locale's vocabulary isn't written yet (docs/specs/locale-completeness §5),
+ * locale's vocabulary isn't written yet (docs/specs/finished/locale-completeness §5),
  * so this is what lets `lorem`'s wiring to the resolver be verified now,
  * independently of when that data lands.
  */

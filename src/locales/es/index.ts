@@ -16,7 +16,7 @@ import word from "./word.json";
 
 /**
  * The Spanish locale. Complete: every closed-set category is at parity with
- * `en` (`docs/specs/locale-completeness` §4), and every open-set category
+ * `en` (`docs/specs/finished/locale-completeness` §4), and every open-set category
  * meets its minimum (§5). `word.{verbs,adjectives,adverbs,prepositions,
  * conjunctions,interjections}` and `person.{male,female,lastNames}` started
  * from the data Chaca shipped before locales existed; §5.1 fixed its

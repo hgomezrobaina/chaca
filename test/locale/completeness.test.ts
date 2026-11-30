@@ -6,7 +6,7 @@ import { LocaleDefinition } from "../../src/core/locale/locale";
 /**
  * A closed-set category: `es` must have at least as many entries as `en`
  * (parity), because every locale must cover the same fixed universe
- * (`docs/specs/locale-completeness` requirements.md regla 4). Reached from
+ * (`docs/specs/finished/locale-completeness` requirements.md regla 4). Reached from
  * both locales with the same accessor, so a mismatched shape fails to
  * compile rather than silently comparing the wrong thing.
  */
