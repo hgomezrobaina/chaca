@@ -1,12 +1,12 @@
 # chaca@3.0.1
 
-## 🪛 Fix
+## Fix
 
 - **`date.timeAgo()` used the plural unit even for an amount of 1** (`"1 days ago"`, `"hace 1 días"`). It now returns `"1 day ago"` / `"hace 1 día"`. The singular forms live in a new optional `timeAgoUnitsSingular` on `DateLocale`; a locale registered without it keeps the plural form, so existing custom locales are unaffected.
 
 # chaca@3.0.0
 
-## 🌚 Features
+## Features
 
 ### Locales: `registerLocale`, a complete Spanish, and 40 methods that can speak it
 
@@ -29,11 +29,11 @@
 
 - **Asking for a language nobody registered does not throw.** It silently falls back to `en` — the contract Chaca already had for `es`/`en` before locales became a registry, now extended to any language code.
 
-## 🪛 Fix
+## Fix
 
 - **`word.conjuction()` and its underlying data were missing an `n`.** Renamed to `conjunction()` (the dataset is now `locale.word.conjunctions`); `conjuction()` is kept as a `@deprecated` alias and still works exactly as before.
 
-## ⚠️ Behavior changes
+## Behavior changes
 
 - **Registering a locale is no longer implicit.** Earlier versions resolved `language: "es"` against a hardcoded Spanish dataset with no setup required. From 3.0.0, that dataset only exists once you call `modules.registerLocale(es)` — without it, every method falls back to `en`. Code that relied on Spanish working out of the box needs:
 
@@ -50,7 +50,7 @@
 
 # chaca@2.3.1
 
-## ⚡ Performance
+## Performance
 
 ![Relational dataset generation, chaca v2.3.0 vs v2.3.1: 487.5 µs → 344.4 µs with 35 documents (1.4x faster), 14.22 ms → 4.75 ms with 350 (3.0x) and 1.02 s → 167.23 ms with 3500 (6.1x)](https://raw.githubusercontent.com/hgomezrobaina/chaca/main/assets/changelog/2.3.1-relational-dataset.png)
 
@@ -69,13 +69,13 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 - **`modules.person.firstName()` no longer rebuilds the name list on every call.** Called without a `sex` it fell into a branch that spread `male` and `female` into a brand new array each time, so it was measurably _slower_ than `fullName()` despite doing less work — `fullName()` picks a random sex first and therefore got the language's list by reference. The joined list is now built once per language and reused, which makes `firstName()` about **11x faster** and puts it back ahead of `fullName()`.
 - **`modules.person.prefix()` built its list of prefixes on every call too**, even when given a `sex` and therefore about to ignore it. Same fix: the joined list is built once and reused, and it is no longer built at all when a `sex` is given. Roughly **5x faster** without a `sex` and **4x** with one.
 
-## ⚠️ Behavior changes
+## Behavior changes
 
 - **The `refFields` and `currentFields` objects a `ref`'s `where` receives are now shared between calls, and must be treated as read-only.** `currentFields` is the same object for every candidate of the document being generated, and `refFields` is the same object every time that candidate is offered. Previously each call got a freshly built copy, so a `where` that wrote to one of them saw its change disappear; now the write would be visible to later calls. Reading them — which is all a filter should do — is unaffected.
 
 # chaca@2.3.0
 
-## 🌚 Features
+## Features
 
 ### Errors now say which field caused them
 
@@ -119,14 +119,14 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
   modules.vehicle.vin({ year: 2018 }); // 'WBA5A5C50JD123456'
   ```
 
-## 🪛 Fix
+## Fix
 
 - **Every `modules.image` method returned a dead url.** The whole module pointed at `lexica.art`, whose API now answers `500` (and `403` from Cloudflare at the root), and `modules.image.animatedAvatar` pointed at `api.multiavatar.com`, which now answers `403`. All image methods now return urls that resolve to an actual image again.
 - The image urls were **never image urls in the first place**. `https://lexica.art/api/v1/search?q=...` is a _search_ endpoint that responds with JSON, so the value could never be used in an `<img src>` even while the service was up.
 - **`width` and `height` were ignored.** They were appended as query params to that search endpoint, which does not accept them, so the requested size had no effect whatsoever. Both are now part of the url and are honoured by the provider.
 - A `category` containing whitespace (`"sports car"`) produced a url that the image host rejects with `403`. Whitespace now separates tags, and a category left with no usable characters falls back to a valid tag instead of building a broken url.
 
-## ⚠️ Behavior changes
+## Behavior changes
 
 - **A non-`ChacaError` thrown inside a field's function is no longer the error you catch.** It now arrives wrapped in a `FieldGenerationError` subclass (see above), with the original error moved to `.cause` / `.originalError`. Code that does `catch (error) { if (error.message === "...") }` on one of these should switch to checking `error.cause?.message` (or `error.originalError`), and `instanceof` checks for anything other than `Error`/`ChacaError` should check the `cause` chain instead.
 - Image urls are now served by **loremflickr** and have the shape `https://loremflickr.com/<width>/<height>/<tags>?lock=<n>` — the size lives in the path, not in query params, and the category is a path segment rather than a `q` query param. This matches the output the README has always documented. Update any snapshot or assertion that matched the previous `lexica.art` url.
@@ -135,7 +135,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 # chaca@2.2.0
 
-## 🌚 Features
+## Features
 
 ### Browser support
 
@@ -216,7 +216,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 - `chaca.sequence` now accepts the correctly-spelled `startsWith` option. The misspelled `starsWith` keeps working as a deprecated alias (when both are passed, `startsWith` wins).
 
-## 🪛 Fix
+## Fix
 
 - `transform` on a relational JSON dataset without `separate` returned an unresolved value instead of the serialized data. It now returns the correct output.
 - `chaca.pick` with a `count: { min, max }` range could never select `max` elements (the upper bound was effectively exclusive). The range is now inclusive, as documented.
@@ -252,7 +252,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 - PostgreSQL export: `Date` values were exported as `DATE` with only the date part, silently dropping the time. They are now exported as `TIMESTAMP` with the full ISO value.
 - PostgreSQL export: tables or columns named like reserved SQL words (`select`, `user`, `table`, ...) produced invalid statements. They are now double quoted (`"user"`).
 
-## ⚠️ Behavior changes
+## Behavior changes
 
 - `modules.finance.ethereumAddress` now returns the address with the `0x` prefix, as its documentation always stated (42 characters in total instead of 40).
 - `modules.color.rgb({ format: 'css' })` output changed as described in the fixes above; update any code that relied on the previous prefixed value.
@@ -291,7 +291,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
   This affects every field type (`ref`, `enum`, `pick`, nested schemas, custom functions, ...). The `possibleNull: true` / `false` and exact-count (integer) forms already behaved this way and are unchanged.
 
-## ⚠️ Notes
+## Notes
 
 - In the **browser** build, `export` (which writes files to the filesystem) is not available and throws a descriptive error. Use `transform` to get the file contents in memory instead. In **Node**, `export` keeps working exactly as before.
 - The build output moved from `lib/` to `dist/`. The public entry point is unchanged (`import { chaca } from "chaca"`); only update your imports if you were relying on internal deep paths such as `chaca/lib/...`.
@@ -299,7 +299,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 # chaca@2.1.0
 
-## 🌚 Features
+## Features
 
 - All dataset, schema and dataset store operations are now async functions
 - You can define the number of documents to generate as a function that depends on the current state of the dataset.
@@ -323,13 +323,13 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
   ]);
   ```
 
-## 🪛 Fix
+## Fix
 
 - Issues with `date.birthdate` generation problems were fixed
 
 # chaca@2.0.0
 
-## 🌚 Features
+## Features
 
 ### Core
 
@@ -437,7 +437,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 - 🎉 Added `utils.capitalCase`
 - 🎉 Added `utils.pascalCase`
 
-## 🪛 Fix
+## Fix
 
 ### Core
 
@@ -471,17 +471,17 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 # chaca@1.9.0
 
-## 🌚 Features
+## Features
 
 - 🎉 Add `pick` field to choose unique elements from an array
 
-## 🪛 Fix
+## Fix
 
 - 🎉 Data creation times have been reduced by 20%
 
 # chaca@1.8.0
 
-## 🌚 Features
+## Features
 
 - 🎉 The bundle size has been reduced by 50%
 - 🗑️ `Video` schema was deleted
@@ -489,25 +489,25 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 # chaca@1.7.2
 
-## 🪛 Fix
+## Fix
 
 - Fix problems with zip exportation in `python` and `postgresql` formats
 - Fix `Internet.password` schema
 
 # chaca@1.7.1
 
-## 🌚 Features
+## Features
 
 - Add export configurations to all formats (`java` | `csv` | `typescript` | `json` | `javascript` | `yaml` | `postgresql` | `python`)
 
 # chaca@1.7.0
 
-## 🪛 Fix
+## Fix
 
 - Fix some problems with `sequence` fields configuration
 - Upgrade error messages
 
-## 🌚 Features
+## Features
 
 - Add conditional value function to `possibleNull` configuration
 
@@ -570,7 +570,7 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 # chaca@1.6.3
 
-## 🪛 Fix
+## Fix
 
 - Add more information of fields routes in exceptions
 - Add new exception `NotExistFieldError`
@@ -592,14 +592,14 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 
 # chaca@1.6.2
 
-## 🪛 Fix
+## Fix
 
 - Change `internet.userName` to `internet.username`
 - Fix `intener.username` and `internet.email` values generator
 
 # chaca@1.6.1
 
-## 🌚 Features
+## Features
 
 - Add `browser`, `oauthProvider`, `locale`, `emailProvider` options in `internet` schema
 - Add more values for the `protocol` option in `internet` schema
@@ -607,14 +607,14 @@ _`bench/dataset.bench.ts` — four schemas with refs, filters and `store` lookup
 - Add more values for `manufacturer` and `model` options in `vehicle` schema
 - Add `language` option in `person` schema
 
-## 🪛 Fix
+## Fix
 
 - Allow `possibleNull` config for sequence and sequential fields
 - Add more results for `internet.userName`
 
 # chaca@1.6.0
 
-## 🌚 Features
+## Features
 
 - Add CLI commands for export dataset from schemas configuration file
 
@@ -662,7 +662,7 @@ const customField = chaca.module((args) => {
 });
 ```
 
-## 🪛 Fix
+## Fix
 
 - Allow 0 as a possible value for the `isArray` parameter
 - Interfaces referring to `isArray` and `possibleNull` configurations are now accessible
@@ -673,13 +673,13 @@ const customField = chaca.module((args) => {
 
 # chaca@1.5.1
 
-## 🪛 Fix
+## Fix
 
 - Fix extra blank space in `PersonSchema.fullName` string generation
 
 # chaca@1.5.0
 
-## 🌚 Features
+## Features
 
 # Fields
 
@@ -705,7 +705,7 @@ const customField = chaca.module((args) => {
 - Add `chaca.exportFromSchemas` to export and generate relational schemas data
 - Add `schema.object` to generate single object of data schema
 
-## 🪛 Fix
+## Fix
 
 # Generators
 

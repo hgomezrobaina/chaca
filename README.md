@@ -1,6 +1,11 @@
-<p align="center"><img align="center" width="200" src="https://res.cloudinary.com/chaca-sa/image/upload/v1681924431/Logopit_1681682634889_hywzcu.png" style="max-width: 100%"/></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hgomezrobaina/chaca/main/assets/brand/chaca-horizontal-dark.svg">
+    <img alt="Chaca" width="240" src="https://raw.githubusercontent.com/hgomezrobaina/chaca/main/assets/brand/chaca-horizontal.svg" style="max-width: 100%">
+  </picture>
+</p>
 
-<h2 align="center">🌚 Think your data and let Chaca create it.</h2>
+<h2 align="center">Fake data. Real relationships.</h2>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/chaca"><img src="https://img.shields.io/npm/v/chaca.svg" alt="npm version"></a>
@@ -11,13 +16,13 @@
   <a href="https://github.com/hgomezrobaina/chaca/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/chaca.svg" alt="license"></a>
 </p>
 
-## 😀 Intro
+## Intro
 
 Welcome to Chaca, a powerful library that revolutionizes mock data generation for testing and development. Define the shape of your data once and let Chaca generate realistic, diverse and **relational** fake data to simulate any scenario for your application.
 
 Chaca is **isomorphic**: the same API runs in **Node.js and in the browser** (React, Vue, Svelte, ...). Your bundler automatically picks the right build, so you can generate data on the server, in a script, in the CLI, or straight in the browser.
 
-## ✨ Features
+## Features
 
 - 🌐 **Runs everywhere** — Node.js and the browser, ESM and CommonJS, with TypeScript types included.
 - 🧩 **Batteries included** — a large set of data `modules` (person, address, internet, finance, image, date, ...) ready to use.
@@ -26,7 +31,7 @@ Chaca is **isomorphic**: the same API runs in **Node.js and in the browser** (Re
 - 🧠 **Dynamic fields** — each field can depend on the other fields of the document or on the dataset state.
 - 🕹️ **CLI** included to generate data from a config file.
 
-## 📦 Installation
+## Installation
 
 ```shell
 npm install chaca
@@ -34,7 +39,7 @@ npm install chaca
 
 Requires Node.js >= 18 (when used on the server). In the browser, just import it — no configuration needed.
 
-## 😎 Usage
+## Usage
 
 ### Define a schema and generate data
 
@@ -101,7 +106,7 @@ await movieSchema.export(20, {
 
 > In the browser `export` is not available (there is no filesystem) and throws a descriptive error. Use `transform` instead.
 
-## 🔗 Relational data
+## Relational data
 
 Use `Dataset` to generate several related schemas at once, referencing fields across them with `chaca.ref("Schema.field")`.
 
@@ -130,7 +135,7 @@ const data = await dataset.generate(); // { User: [...], Post: [...] }
 const files = await dataset.transform({ filename: "blog", format: "postgresql" });
 ```
 
-## 🧩 Data modules
+## Data modules
 
 Chaca ships with a batteries-included set of data generators, accessible through `modules`:
 
@@ -146,7 +151,7 @@ modules.distribution.normal({ mean: 35, standardDeviation: 8 });
 
 See the full list in the [modules documentation](https://chaca.run).
 
-## 🌍 Locales
+## Locales
 
 Chaca ships with English only. To generate values in another language, register its locale first:
 
@@ -175,13 +180,13 @@ same regardless of the locales you register.
 | `en` | English (default) |
 | `es` | Spanish |
 
-## 📤 Export formats
+## Export formats
 
 Both `transform` and `export` support these `format` values:
 
 `json` · `csv` · `yaml` · `postgresql` · `mysql` · `sqlite` · `java` · `python` · `typescript` · `javascript`
 
-## ⚡ Benchmarks
+## Benchmarks
 
 Measured on 2026-11-04 against `@faker-js/faker`, `chance` and `@ngneat/falso` (chaca 2.3.1) —
 speed on 17 single-value operations, catalog uniqueness, and output size. Chaca wins most of them
@@ -195,19 +200,19 @@ method and the exact commands to reproduce it are on the
 [benchmarks page](https://chaca.run/docs/guides/benchmarks) — these figures are from chaca 2.3.1
 and will not stay current forever; the page is where they are kept up to date.
 
-## 📘 Documentation
+## Documentation
 
 Visit our website to read the documentation. [Chaca Docs](https://chaca.run)
 
-## 🕹️ CLI
+## CLI
 
 See [CLI guide](https://chaca.run/docs/guides/cli)
 
-## 🌐 Try our REST API
+## Try our REST API
 
 If you don't want to use our npm package you can use our [REST API](https://chaca.run/docs/rest-api/overview) to create your mock data
 
-## 🗂️ Changelog
+## Changelog
 
 Detailed changes for each release are documented in the [CHANGELOG.md](https://github.com/hgomezrobaina/chaca/blob/main/CHANGELOG.md).
 
