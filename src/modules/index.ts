@@ -51,7 +51,7 @@ export class ChacaModules {
   constructor(utils: ChacaUtils) {
     this.datatype = new DatatypeModule(utils);
     this.address = new AddressModule(utils, this.datatype, this.locales);
-    this.id = new IdModule(this.datatype);
+    this.id = new IdModule(this.datatype, utils);
     this.color = new ColorModule(utils, this.datatype, this.locales);
     this.person = new PersonModule(utils, this.datatype, this.locales);
     this.word = new WordModule(utils, this.locales);
