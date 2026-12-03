@@ -1,5 +1,5 @@
 import { ChacaError } from "../../errors";
-import { DatatypeModule } from "../../modules/datatype";
+import { ChacaModules } from "../../modules";
 import { InputTreeNode, KeyValueNode, RefValueNode } from "../input-tree/core";
 import { SchemaResolver } from "../schema-resolver/schema-resolver";
 import { SchemaCount } from "../schema-resolver/value-object/schema-count";
@@ -20,7 +20,7 @@ export class DatasetResolver<K = any> {
 
   constructor(
     private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
+    private readonly modules: ChacaModules,
     { schemas, verbose, seed }: Props,
   ) {
     this.verbose = verbose;
@@ -57,7 +57,7 @@ export class DatasetResolver<K = any> {
   private createSchemaResolvers(schemas: DatasetSchema[]): void {
     this.resolvers = schemas.map((schema, schemaIndex) => {
       if (typeof schema === "object" && schema !== null) {
-        return new SchemaResolver(this.utils, this.datatypeModule, {
+        return new SchemaResolver(this.utils, this.modules, {
           name: schema.name,
           input: schema.schema.input,
           countExecutor: SchemaCountExecutor.create({

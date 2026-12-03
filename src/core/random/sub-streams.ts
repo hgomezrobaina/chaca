@@ -1,6 +1,8 @@
+import { ChacaModules } from "../../modules";
 import { DatatypeModule } from "../../modules/datatype";
 import { NodeRoute } from "../input-tree/core/node/value-object/route";
 import { ChacaUtils } from "../utils";
+import { FieldCall } from "./field-call";
 import { SeededRandomSource } from "./seeded-random-source";
 import { SeedDeriver } from "./seed-deriver";
 import { SubStreamKey } from "./sub-stream-key";
@@ -15,10 +17,15 @@ interface StreamProps {
   purpose: SubStreamPurpose;
 }
 
+interface ModulesProps {
+  route: NodeRoute;
+}
+
 interface Stream {
   key: SubStreamKey;
   utils: ChacaUtils;
   datatypeModule: DatatypeModule;
+  modules: ChacaModules | null;
 }
 
 /**
@@ -36,7 +43,7 @@ export class SubStreams {
 
   constructor(
     private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
+    private readonly modules: ChacaModules,
     { seed }: Props,
   ) {
     this.seed = seed;
@@ -52,10 +59,48 @@ export class SubStreams {
 
   datatypeFor(props: StreamProps): DatatypeModule {
     if (this.seed === null) {
-      return this.datatypeModule;
+      return this.modules.datatype;
     }
 
     return this.stream(this.seed, props).datatypeModule;
+  }
+
+  /**
+   * The modules a field function receives in its props: the instance's own
+   * ones without a seed, and a fork of them over the field's value stream with one.
+   */
+  modulesFor({ route }: ModulesProps): ChacaModules {
+    if (this.seed === null) {
+      return this.modules;
+    }
+
+    const stream = this.stream(this.seed, {
+      route: route,
+      purpose: SubStreamPurpose.Value,
+    });
+
+    if (stream.modules === null) {
+      stream.modules = this.modules.fork(stream.utils);
+    }
+
+    return stream.modules;
+  }
+
+  /**
+   * Runs a field function with the global `modules` bound to the field's value
+   * stream. Without a seed it just runs it.
+   */
+  callFor({ route }: ModulesProps): FieldCall {
+    if (this.seed === null) {
+      return new FieldCall(this.utils, null);
+    }
+
+    const stream = this.stream(this.seed, {
+      route: route,
+      purpose: SubStreamPurpose.Value,
+    });
+
+    return new FieldCall(this.utils, stream.utils);
   }
 
   private stream(seed: number, { route, purpose }: StreamProps): Stream {
@@ -81,6 +126,7 @@ export class SubStreams {
       key: key,
       utils: utils,
       datatypeModule: new DatatypeModule(utils),
+      modules: null,
     };
 
     this.streams.push(stream);

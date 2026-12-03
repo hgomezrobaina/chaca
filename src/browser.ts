@@ -11,8 +11,4 @@ export { modules } from "./core-singletons";
  * serialization (`chaca.transform(...)`) work as usual, while `chaca.export(...)`
  * (which writes to the filesystem) throws a descriptive error.
  */
-export const chaca = new Chaca(
-  modules.datatype,
-  utils,
-  new UnavailableFileWriter(),
-);
+export const chaca = new Chaca(modules, utils, new UnavailableFileWriter());

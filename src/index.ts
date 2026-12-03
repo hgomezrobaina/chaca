@@ -10,4 +10,4 @@ export { modules } from "./core-singletons";
  * `NodeFileWriter`. For browser bundles the `browser` export condition resolves
  * to `./browser`, where filesystem writing is disabled.
  */
-export const chaca = new Chaca(modules.datatype, utils, new NodeFileWriter());
+export const chaca = new Chaca(modules, utils, new NodeFileWriter());

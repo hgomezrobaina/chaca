@@ -46,6 +46,13 @@ export type FileConfig = {
 
   /** Show log in console progretion */
   verbose?: boolean;
+
+  /**
+   * Integer that makes the generated data reproducible: the same seed, schemas and
+   * count always give the same files.
+   * @example { seed: 42 }
+   */
+  seed?: number;
 };
 
 export type DumpConfig = Omit<FileConfig, "location">;

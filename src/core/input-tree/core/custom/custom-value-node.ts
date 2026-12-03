@@ -1,4 +1,6 @@
 import { TryRefANoKeyFieldError } from "../../../../errors";
+import { ChacaModules } from "../../../../modules";
+import { FieldCall } from "../../../random/field-call";
 import { DatasetStore } from "../../../dataset-store/dataset-store";
 import { GenerateProps, InputTreeNode } from "../node/input-tree-node";
 import { CustomField } from "../../../fields/core/custom/custom-field";
@@ -19,6 +21,8 @@ export class CustomValueNode extends InputTreeNode {
     isArray: IsArray,
     possibleNull: PossibleNull,
     private readonly func: CustomField,
+    private readonly modules: ChacaModules,
+    private readonly fieldCall: FieldCall,
   ) {
     super(route, isArray, possibleNull);
   }
@@ -34,16 +38,23 @@ export class CustomValueNode extends InputTreeNode {
       new NotArray(),
       new NotNull(),
       this.func,
+      this.modules,
+      this.fieldCall,
     );
   }
 
   private async value({ fields, datasetStore }: Props) {
-    const value = await this.func({
-      store: datasetStore,
-      currentFields: fields,
+    const result = this.fieldCall.execute({
+      call: () => {
+        return this.func({
+          store: datasetStore,
+          currentFields: fields,
+          modules: this.modules,
+        });
+      },
     });
 
-    return value;
+    return await result;
   }
 
   checkIfFieldExists(fieldTreeRoute: string[]): boolean {

@@ -146,6 +146,8 @@ export class ChacaInputTree {
         isArray,
         possibleNull,
         object.type.fun,
+        this.streams.modulesFor({ route: actualRoute }),
+        this.streams.callFor({ route: actualRoute }),
       );
     } else if (object.type instanceof PickFieldResolver) {
       const values = new Values({
@@ -281,6 +283,8 @@ export class ChacaInputTree {
           new NotArray(),
           new NotNull(),
           object.type.type.fun,
+          this.streams.modulesFor({ route: actualRoute }),
+          this.streams.callFor({ route: actualRoute }),
         );
 
         returnNode = new KeyValueNode(actualRoute, customNode);

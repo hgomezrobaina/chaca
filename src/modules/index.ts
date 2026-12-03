@@ -74,6 +74,21 @@ export class ChacaModules {
   }
 
   /**
+   * A new `ChacaModules` that draws from `utils` instead of this instance's
+   * source, with a snapshot of the locales registered here at this moment.
+   * Locales registered on either instance afterwards do not reach the other.
+   */
+  fork(utils: ChacaUtils): ChacaModules {
+    const forked = new ChacaModules(utils);
+
+    for (const locale of this.registry.registered()) {
+      forked.registerLocale(locale);
+    }
+
+    return forked;
+  }
+
+  /**
    * Registers a locale so every method that accepts `language` can return
    * its data. Registering the same code twice replaces the previous locale;
    * nothing is registered by default beyond the built-in `en`.

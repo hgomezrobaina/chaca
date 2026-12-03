@@ -6,7 +6,8 @@ import { Location } from "../../value-object/location";
 import { FileFormat } from "../../value-object/format";
 import { Verbose } from "../../value-object/verbose";
 import { ChacaUtils } from "../../../utils";
-import { DatatypeModule } from "../../../../modules/datatype";
+import { ChacaModules } from "../../../../modules";
+import { SeedResolver } from "../../../random/seed-resolver";
 import { GeneratorFilter } from "../generator-filter/generator-filter";
 import { FileWriter } from "../../writers/file-writer";
 import { Filename } from "../../generators/file-creator/filename";
@@ -16,10 +17,11 @@ export class ExportResolver {
   private readonly filename: FileName;
   private readonly location: Location;
   private readonly verbose: Verbose;
+  private readonly seed: number | null;
 
   constructor(
     private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
+    private readonly modules: ChacaModules,
     private readonly filter: GeneratorFilter,
     private readonly writer: FileWriter,
     config: FileConfig,
@@ -28,6 +30,12 @@ export class ExportResolver {
     this.format = new FileFormat(config.format);
     this.location = new Location(config.location);
     this.verbose = new Verbose(config.verbose);
+
+    const seedResolver = new SeedResolver();
+    this.seed = seedResolver.execute({
+      seed: config.seed,
+      fallback: null,
+    });
   }
 
   data(data: any): Promise<string[]> {
@@ -50,10 +58,10 @@ export class ExportResolver {
   async relational(schemas: DatasetSchema[]): Promise<string[]> {
     const gen = this.filter.execute(this.format.value());
 
-    const resolver = new DatasetResolver(this.utils, this.datatypeModule, {
+    const resolver = new DatasetResolver(this.utils, this.modules, {
       schemas: schemas,
       verbose: this.verbose.value(),
-      seed: null,
+      seed: this.seed,
     });
 
     const files = await gen.dumpRelational({

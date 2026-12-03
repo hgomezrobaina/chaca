@@ -11,7 +11,7 @@ import { ChacaResultTree } from "../result-tree/chaca-result-tree";
 import { SchemaStore } from "../schema-store/schema-store";
 import { GetStoreValueConfig } from "../schema-store/interfaces/schema-store";
 import { SearchedRefValue } from "../input-tree/core/ref/interfaces/ref";
-import { DatatypeModule } from "../../modules/datatype";
+import { ChacaModules } from "../../modules";
 import { SubFieldsCreator } from "./core/sub-fields-creator";
 import { NodeRoute } from "../input-tree/core/node/value-object/route";
 import { SolutionCreator } from "./core/solution-creator";
@@ -68,7 +68,7 @@ export class SchemaResolver<K = any> {
 
   constructor(
     private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
+    private readonly modules: ChacaModules,
     {
       consoleVerbose,
       count,
@@ -79,7 +79,7 @@ export class SchemaResolver<K = any> {
       seed,
     }: Props,
   ) {
-    this.streams = new SubStreams(this.utils, this.datatypeModule, {
+    this.streams = new SubStreams(this.utils, this.modules, {
       seed: seed,
     });
     this.index = schemaIndex;

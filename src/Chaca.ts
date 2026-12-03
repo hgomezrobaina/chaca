@@ -6,7 +6,10 @@ import { ExportResolver } from "./core/export/resolvers/export/export";
 import { FileWriter } from "./core/export/writers/file-writer";
 import { DumpConfig, FileConfig } from "./core/export/interfaces/export";
 import { PickField, PickFieldProps } from "./core/fields/core/pick/pick-field";
-import { DatatypeModule } from "./modules/datatype";
+import { ChacaModules } from "./modules";
+import { SeededRandomSource } from "./core/random/seeded-random-source";
+import { SeedValidator } from "./core/random/seed-validator";
+import { SeededConfig } from "./core/random/interfaces/seed";
 import { GeneratorFilter } from "./core/export/resolvers/generator-filter/generator-filter";
 import { DumpFile } from "./core/export/generators/generator/generator";
 import { DumpResolver } from "./core/export/resolvers/dump/dump";
@@ -24,12 +27,50 @@ import { SequentialFieldConfig } from "./core/fields/core/sequential/sequential-
 import { FieldToRef, RefFieldConfig } from "./core/fields/core/ref/ref-field";
 import { Schema } from "./core/schema/schema";
 
+interface InstanceProps {
+  /** Seed every generation of the instance uses unless the call brings its own */
+  seed: number | null;
+  /** The utils the global `modules` draw from, which seeded generations bind */
+  rootUtils: ChacaUtils;
+}
+
 export class Chaca {
+  private readonly instance: InstanceProps;
+
   constructor(
-    private readonly datatypeModule: DatatypeModule,
+    /** Modules of this instance. On a `seeded` one they draw from its seed */
+    readonly modules: ChacaModules,
     readonly utils: ChacaUtils,
     private readonly fileWriter: FileWriter,
-  ) {}
+    instance?: InstanceProps,
+  ) {
+    this.instance = instance ?? { seed: null, rootUtils: utils };
+  }
+
+  /**
+   * Creates an isolated `Chaca` whose generations and modules are reproducible
+   * with `seed`. Nothing is shared with the instance it comes from except a
+   * snapshot of the locales registered in it at this moment.
+   *
+   * @param config.seed Integer that fixes everything the instance generates
+   *
+   * @example
+   * const seeded = chaca.seeded({ seed: 42 })
+   * const data = await seeded.schema({ name: ({ modules }) => modules.person.firstName() }).array(3)
+   *
+   * @returns Chaca
+   */
+  seeded({ seed }: SeededConfig): Chaca {
+    const validator = new SeedValidator();
+    validator.execute({ seed: seed });
+
+    const utils = new ChacaUtils(new SeededRandomSource(seed));
+
+    return new Chaca(this.modules.fork(utils), utils, this.fileWriter, {
+      seed: seed,
+      rootUtils: this.instance.rootUtils,
+    });
+  }
 
   /**
    * @param input The object with the keys and type of each field
@@ -44,9 +85,10 @@ export class Chaca {
   schema<K = any>(input: SchemaInput): Schema<K> {
     const newSchema = new Schema<K>(
       input,
-      this.utils,
-      this.datatypeModule,
+      this.instance.rootUtils,
+      this.modules,
       this.fileWriter,
+      this.instance.seed,
     );
     return newSchema;
   }
@@ -146,7 +188,7 @@ export class Chaca {
     const filter = new GeneratorFilter(this.utils);
     const resolver = new ExportResolver(
       this.utils,
-      this.datatypeModule,
+      this.modules,
       filter,
       this.fileWriter,
       config,
@@ -164,9 +206,10 @@ export class Chaca {
   dataset<K = any>(schemas: DatasetSchema[]): Dataset<K> {
     const dataset = new Dataset<K>(
       schemas,
-      this.utils,
-      this.datatypeModule,
+      this.instance.rootUtils,
+      this.modules,
       this.fileWriter,
+      this.instance.seed,
     );
     return dataset;
   }
@@ -234,12 +277,7 @@ export class Chaca {
    */
   transform(data: any, props: DumpConfig): DumpFile[] {
     const filter = new GeneratorFilter(this.utils);
-    const resolver = new DumpResolver(
-      this.utils,
-      this.datatypeModule,
-      filter,
-      props,
-    );
+    const resolver = new DumpResolver(this.utils, this.modules, filter, props);
 
     return resolver.data(data);
   }
