@@ -5,6 +5,14 @@ export class ChacaError extends Error {
   }
 }
 
+export class InvalidSeedError extends ChacaError {
+  constructor(readonly seed: number) {
+    super(`The seed must be a safe integer, received '${seed}'`);
+
+    this.name = "ChacaError.InvalidSeedError";
+  }
+}
+
 export class WrongArrayDefinitionError extends ChacaError {
   constructor(
     readonly fieldRoute: string,

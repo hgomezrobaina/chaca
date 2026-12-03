@@ -6,6 +6,8 @@ import {
   UPPER_CHARACTERS,
 } from "../../modules/datatype/constants/characters";
 import { Case } from "change-case-all";
+import { MathRandomSource } from "../random/math-random-source";
+import { RandomSource } from "../random/random-source";
 
 export type TimeUnits =
   "years" | "seconds" | "minutes" | "days" | "hours" | "months";
@@ -34,11 +36,13 @@ export interface ReplaceSymbolsProps {
 export class ChacaUtils {
   private readonly datatypeModule = new DatatypeModule(this);
 
+  constructor(private readonly source: RandomSource = new MathRandomSource()) {}
+
   /**
    * Returns a pseudo-random number in the interval `[0, 1)`.
    *
-   * Every random value in chaca comes from here. It is the single point a future
-   * seed will replace, so no other place in the library may call `Math.random()`.
+   * Every random value in chaca comes from here, so nothing else in the
+   * library draws randomness directly. Without a seed it uses the platform's generator.
    *
    * @example
    * chaca.utils.next() // 0.6137
@@ -46,7 +50,7 @@ export class ChacaUtils {
    * @returns number
    */
   next(): number {
-    return Math.random();
+    return this.source.next();
   }
 
   /**
