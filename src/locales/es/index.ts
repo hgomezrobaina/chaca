@@ -16,13 +16,13 @@ import word from "./word.json";
 
 /**
  * The Spanish locale. Complete: every closed-set category is at parity with
- * `en` (`docs/specs/finished/locale-completeness` §4), and every open-set category
+ * `en` (`docs/specs/finished/9996-locale-completeness` §4), and every open-set category
  * meets its minimum (§5). `word.{verbs,adjectives,adverbs,prepositions,
  * conjunctions,interjections}` and `person.{male,female,lastNames}` started
  * from the data Chaca shipped before locales existed; §5.1 fixed its
  * spelling errors and six Rioplatense regionalisms (kept for the record in
- * `anexos/regionalismos-retirados.md`) before §5.2-5.4 grew it. `person`'s
- * names were later topped up (pendientes.md P-17) with literal extractions
+ * `annexes/removed-regionalisms.md`) before §5.2-5.4 grew it. `person`'s
+ * names were later topped up (pending-items.md P-17) with literal extractions
  * from INE (España) and RENAPER (Argentina); INEGI (México) publishes no
  * machine-extractable equivalent, so that third of the sourcing stays
  * redacted.
@@ -61,7 +61,7 @@ export const es: LocaleDefinition = {
       date: "2026-11-09",
     },
     {
-      name: "person.{male,female,lastNames}: the rest of the list is common Spain/Mexico/Argentina given names and surnames, written from general knowledge rather than extracted — INEGI (México) publishes name-frequency figures only through press bulletins and a bot-protected interactive portal, neither machine-extractable with the tools available during implementation (see pendientes.md P-17)",
+      name: "person.{male,female,lastNames}: the rest of the list is common Spain/Mexico/Argentina given names and surnames, written from general knowledge rather than extracted — INEGI (México) publishes name-frequency figures only through press bulletins and a bot-protected interactive portal, neither machine-extractable with the tools available during implementation (see pending-items.md P-17)",
       url: "https://www.inegi.org.mx/",
       license: "own-work",
       date: "2026-11-08",
