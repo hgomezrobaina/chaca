@@ -53,6 +53,7 @@ export class ExportResolver {
     const resolver = new DatasetResolver(this.utils, this.datatypeModule, {
       schemas: schemas,
       verbose: this.verbose.value(),
+      seed: null,
     });
 
     const files = await gen.dumpRelational({

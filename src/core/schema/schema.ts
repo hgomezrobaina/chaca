@@ -113,6 +113,7 @@ export class Schema<K = any> implements CliExportable {
         }),
         schemaIndex: 0,
         consoleVerbose: false,
+        seed: null,
       },
     );
 

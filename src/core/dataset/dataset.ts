@@ -79,6 +79,7 @@ export class Dataset<K = any> implements CliExportable {
     const resolver = new DatasetResolver<K>(this.utils, this.datatypeModule, {
       schemas: this.schemas,
       verbose: false,
+      seed: null,
     });
 
     return await resolver.resolve();

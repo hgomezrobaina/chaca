@@ -49,6 +49,7 @@ export class DumpResolver {
     const resolver = new DatasetResolver(this.utils, this.datatypeModule, {
       schemas: schemas,
       verbose: this.verbose.value(),
+      seed: null,
     });
 
     const result = await generator.dumpRelational({

@@ -10,18 +10,21 @@ import { DatasetSchema } from "./interfaces/dataset-schema";
 interface Props {
   schemas: DatasetSchema[];
   verbose: boolean;
+  seed: number | null;
 }
 
 export class DatasetResolver<K = any> {
   private resolvers: SchemaResolver[] = [];
   private readonly verbose: boolean;
+  private readonly seed: number | null;
 
   constructor(
     private readonly utils: ChacaUtils,
     private readonly datatypeModule: DatatypeModule,
-    { schemas, verbose }: Props,
+    { schemas, verbose, seed }: Props,
   ) {
     this.verbose = verbose;
+    this.seed = seed;
     this.createSchemaResolvers(schemas);
     this.validateNotRepeatSchemaNames(schemas);
     this.injectSchemas();
@@ -65,6 +68,7 @@ export class DatasetResolver<K = any> {
           count: new SchemaCount({ name: schema.name, singleSchema: false }),
           schemaIndex: schemaIndex,
           consoleVerbose: this.verbose,
+          seed: this.seed,
         });
       } else {
         const message = `You must provide a object with the schema configuration. Example: { name: 'User', schema: UserSchema, documents: 50 }`;
