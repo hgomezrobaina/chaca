@@ -9,15 +9,6 @@ import { Case } from "change-case-all";
 import { MathRandomSource } from "../random/math-random-source";
 import { RandomSource } from "../random/random-source";
 
-export type TimeUnits =
-  "years" | "seconds" | "minutes" | "days" | "hours" | "months";
-
-export type SumDateRangeProps = {
-  date: Date;
-  value: number;
-  range: TimeUnits;
-};
-
 export interface PickProps<T> {
   values: T[];
   count: number;
@@ -225,42 +216,6 @@ export class ChacaUtils {
    */
   pascalCase(text: string): string {
     return Case.pascal(text);
-  }
-
-  /**
-   * Sum a range value to a date
-   *
-   * @param param.date Date to modify
-   * @param param.range Time unit (`"years"` | `"seconds"` | `"minutes"` | `"days"`| `"hours"` | `"months"`)
-   * @param param.value Amount of time unit
-   *
-   * @returns string
-   */
-  sumDateRange({ date, range, value }: SumDateRangeProps): Date {
-    switch (range) {
-      case "years":
-        date.setFullYear(date.getFullYear() + value);
-        break;
-      case "months":
-        date.setMonth(date.getMonth() + value);
-        break;
-      case "days":
-        date.setDate(date.getDate() + value);
-        break;
-      case "hours":
-        date.setHours(date.getHours() + value);
-        break;
-      case "minutes":
-        date.setMinutes(date.getMinutes() + value);
-        break;
-      case "seconds":
-        date.setSeconds(date.getSeconds() + value);
-        break;
-      default:
-        throw new ChacaError("Invalid date range");
-    }
-
-    return date;
   }
 
   /**

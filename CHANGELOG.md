@@ -45,6 +45,17 @@
 
 - **`RandomSource` is no longer exported.** It was the type behind the seed support and is internal now.
 
+- **`utils.sumDateRange` was removed.** It only wrapped the `Date` setters and had nothing to do with generating data. It also changed the date it received, and it lacked units such as weeks. Replace it with the `Date` setters, or with a date library such as date-fns, dayjs, luxon or `Temporal`:
+
+  ```ts
+  // before
+  chaca.utils.sumDateRange({ date, value: 3, range: "days" });
+  // now: it still changes `date`, as before
+  date.setDate(date.getDate() + 3);
+  // or, without changing `date`, with date-fns
+  add(date, { days: 3 });
+  ```
+
 ## Fix
 
 - **`modules.lorem.*`, `datatype.hexadecimal` (and so `id.mongodbId`) and `internet.emoji` drew from their own random generator** instead of the one Chaca uses everywhere else, so they could not be reproduced. They now use the shared one.
