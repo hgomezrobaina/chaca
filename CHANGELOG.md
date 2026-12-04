@@ -1,3 +1,57 @@
+# chaca@3.1.0
+
+## Features
+
+### Seed: reproducible generation
+
+- **`seed` makes any generation repeatable.** Pass an integer and the same schema, count and seed give the same data, on `Schema` (`object`, `array`, `transform`, `export`), on `Dataset` (`generate`, `transform`, `export`) and from the CLI with `--seed` / `-s`. A seed that is not a safe integer throws `Errors.InvalidSeedError` (the CLI prints the message, without a stack trace). Without a seed nothing changes.
+
+  ```ts
+  const first = await schema.array(10, { seed: 42 });
+  const second = await schema.array(10, { seed: 42 });
+  // first and second are deep-equal
+  ```
+
+- **`chaca.seeded({ seed })` returns an isolated instance** whose generations and `modules` are reproducible, so you can seed plain `modules.*` calls too. It keeps a snapshot of the locales registered when you call it.
+
+- **Each field draws from its own stream**, derived from the seed, the schema name, the field route and what it is drawn for. Reordering schemas, adding a field or turning `possibleNull` on does not move the values of the fields that were already there. A `ref` is the exception: it picks among the documents of the referenced schema, so changing that schema's `documents` changes which one it picks.
+
+- **Field functions and the callbacks of `possibleNull`, `isArray`, a probability `chance`, a pick `count` and a ref `where` receive `modules` in their props**, drawing from the seed of the generation in course. The global `modules` is also seeded while they run.
+
+- **`schema.export` gives the documents of `schema.array` for the same seed**, whatever the `filename`: the file name still names the file and the tables, but it no longer changes the data.
+
+- **`id.ulid({ refDate })`** fixes the timestamp part of a ULID so the whole value is reproducible.
+
+- **`id.cuid({ refDate })`** fixes the time hashed into a CUID2, so the whole value is reproducible. `chaca` now builds the id itself with the algorithm of `cuid2` (same format, still valid for `isCuid`), drawing the salt, the counter and the fingerprint of each id from the stream, and no longer depends on `@paralleldrive/cuid2`.
+
+- **`id.ulid()` no longer depends on the `ulid` package.** `chaca` builds it itself with the same steps, so the same seed gives the same ids as before. The package ran a search for a crypto source as soon as it was imported, which could fail in runtimes with neither `window` nor `require`. A `refDate` that is not a valid date, or that a ULID cannot encode (before 1970 or after 2^48 - 1 ms), now throws a `ChacaError`.
+
+#### Limits of reproducibility
+
+- It holds for the same version of `chaca` (a new version may change the sequence a seed gives).
+- Anything that reads the clock keeps varying between runs: the default `refDate` of the `date` module, `date.birthdate`, `vehicle.vin()` without `year` (it picks among the recent years), and the timestamp of `id.ulid()` and `id.cuid()` without `refDate` (a `cuid` without `refDate` changes entirely, not only a prefix, because the time is hashed with the rest).
+- In a field function or a callback, use the `modules` of its props (or the global `modules` before the first `await`): code after an `await` that reaches the global `modules` is not reproducible.
+
+## Breaking
+
+- **The constructors of `Chaca`, `Schema` and `Dataset` changed and are internal.** They now take the instance's `ChacaModules` (instead of a `DatatypeModule`) and the source the seed binds. Create them through the public API instead: `chaca.schema(...)`, `chaca.dataset(...)` and `chaca.seeded({ seed })`.
+
+  ```ts
+  // before
+  new Dataset(schemas, new ChacaUtils(), modules.datatype);
+  // now
+  chaca.dataset(schemas);
+  ```
+
+- **`RandomSource` is no longer exported.** It was the type behind the seed support and is internal now.
+
+## Fix
+
+- **`modules.lorem.*`, `datatype.hexadecimal` (and so `id.mongodbId`) and `internet.emoji` drew from their own random generator** instead of the one Chaca uses everywhere else, so they could not be reproduced. They now use the shared one.
+- **The rejection-sampling loops of `distribution.normal`, `logNormal`, `poisson` and `binomial` are capped** at 10 000 candidates and throw a `ChacaError` that names the distribution, instead of spinning forever with a source that never accepts.
+- **`distribution.poisson` with a `lambda` below 30 could hang forever** when the random number was very close to 1 (for example `lambda: 29` with `1 - 2^-53`): the cumulative probability stopped growing in floating point before reaching it. It now returns the last value the cumulative probability reaches; every other result stays the same.
+- **`date.between` ignored `from` and `to` given as text** (`"2020-01-01T00:00:00.000Z"`, as in its own example) and returned any date between 1900 and 2300. It now takes them like `past` and `future` do, and a bound that is not a valid date throws a `ChacaError` that names it. Without bounds, the range it picks is built in UTC instead of local time, so the same seed gives the same date on every time zone. Both cases give different values than in 3.0; with `Date` bounds nothing changes.
+
 # chaca@3.0.1
 
 ## Fix

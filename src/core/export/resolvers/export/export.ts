@@ -1,3 +1,4 @@
+import { RandomBinding } from "../../../random/random-binding";
 import { FileConfig } from "../../interfaces/export";
 import { DatasetSchema } from "../../../dataset-resolver/interfaces/dataset-schema";
 import { DatasetResolver } from "../../../dataset-resolver/dataset-resolver";
@@ -12,6 +13,11 @@ import { GeneratorFilter } from "../generator-filter/generator-filter";
 import { FileWriter } from "../../writers/file-writer";
 import { Filename } from "../../generators/file-creator/filename";
 
+interface WriteProps {
+  schemas: DatasetSchema[];
+  singleSchema: boolean;
+}
+
 export class ExportResolver {
   private readonly format: FileFormat;
   private readonly filename: FileName;
@@ -21,6 +27,7 @@ export class ExportResolver {
 
   constructor(
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
     private readonly filter: GeneratorFilter,
     private readonly writer: FileWriter,
@@ -55,14 +62,36 @@ export class ExportResolver {
     });
   }
 
-  async relational(schemas: DatasetSchema[]): Promise<string[]> {
+  relational(schemas: DatasetSchema[]): Promise<string[]> {
+    return this.write({ schemas: schemas, singleSchema: false });
+  }
+
+  /**
+   * Exports one schema on its own. Its file is named after `schema.name`, but
+   * its seeded sub-streams use the default schema name, so a seed gives the
+   * same documents as `schema.array` whatever the file is called.
+   */
+  single(schema: DatasetSchema): Promise<string[]> {
+    return this.write({ schemas: [schema], singleSchema: true });
+  }
+
+  private async write({
+    schemas,
+    singleSchema,
+  }: WriteProps): Promise<string[]> {
     const gen = this.filter.execute(this.format.value());
 
-    const resolver = new DatasetResolver(this.utils, this.modules, {
-      schemas: schemas,
-      verbose: this.verbose.value(),
-      seed: this.seed,
-    });
+    const resolver = new DatasetResolver(
+      this.utils,
+      this.binding,
+      this.modules,
+      {
+        schemas: schemas,
+        verbose: this.verbose.value(),
+        seed: this.seed,
+        singleSchema: singleSchema,
+      },
+    );
 
     const files = await gen.dumpRelational({
       resolver: resolver,

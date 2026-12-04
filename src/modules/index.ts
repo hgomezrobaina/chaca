@@ -63,7 +63,7 @@ export class ChacaModules {
     );
     this.science = new ScienceModule(utils, this.locales);
     this.vehicle = new VehicleModule(utils, this.locales);
-    this.lorem = new LoremModule(this.datatype, this.locales);
+    this.lorem = new LoremModule(this.datatype, this.locales, utils);
     this.phone = new PhoneModule(utils, this.datatype);
     this.system = new SystemModule(utils, this.datatype, this.word);
     this.image = new ImageModule(this.datatype, this.word);

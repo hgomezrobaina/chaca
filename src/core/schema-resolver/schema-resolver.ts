@@ -1,3 +1,4 @@
+import { RandomBinding } from "../random/random-binding";
 import {
   ChacaError,
   CyclicAccessDataError,
@@ -39,6 +40,8 @@ interface Props {
   schemaIndex: number;
   consoleVerbose: boolean;
   seed: number | null;
+  /** Name that keys the seeded sub-streams; it can differ from `name` (see `ExportResolver.single`) */
+  streamName: string;
 }
 
 export class SchemaResolver<K = any> {
@@ -68,6 +71,7 @@ export class SchemaResolver<K = any> {
 
   constructor(
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
     {
       consoleVerbose,
@@ -77,10 +81,12 @@ export class SchemaResolver<K = any> {
       name,
       input,
       seed,
+      streamName,
     }: Props,
   ) {
-    this.streams = new SubStreams(this.utils, this.modules, {
+    this.streams = new SubStreams(this.utils, this.binding, this.modules, {
       seed: seed,
+      schema: streamName,
     });
     this.index = schemaIndex;
     this.name = new SchemaName(name, this.index).value();

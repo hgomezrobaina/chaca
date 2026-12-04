@@ -1,4 +1,9 @@
 import { RandomSource } from "../random-source";
+import {
+  MAX_REJECTION_ATTEMPTS,
+  RejectionDistribution,
+  RejectionLimitError,
+} from "../rejection-limit";
 
 interface Props {
   trials: number;
@@ -33,6 +38,11 @@ interface AcceptanceCheckProps extends ModeDistanceContext {
  * accepts it on a cheap quadratic squeeze or, when the squeeze is
  * inconclusive, falls back to the exact log of the binomial probability
  * ratio (the four `stirlingCorrection(...)` terms below).
+ *
+ * Period: the sources Chaca seeds use xoroshiro128+, whose period is 2^128 − 1
+ * (Blackman & Vigna, https://prng.di.unimi.it/, consulted 2026-12-04), so a
+ * seeded stream cannot fall into a short cycle. The loop is still capped at
+ * `MAX_REJECTION_ATTEMPTS` candidates and throws a `ChacaError` past it.
  */
 export class BinomialBtpeAlgorithm {
   constructor(private readonly source: RandomSource) {}
@@ -64,7 +74,7 @@ export class BinomialBtpeAlgorithm {
     const leftTailBound = parallelogramBound + tailShape / leftRate;
     const rightTailBound = leftTailBound + tailShape / rightRate;
 
-    for (;;) {
+    for (let attempts = 0; attempts < MAX_REJECTION_ATTEMPTS; attempts++) {
       const u = this.source.next() * rightTailBound;
       const v = this.source.next();
 
@@ -112,6 +122,8 @@ export class BinomialBtpeAlgorithm {
 
       return flipped ? n - y : y;
     }
+
+    throw new RejectionLimitError(RejectionDistribution.BINOMIAL);
   }
 
   /** Accept/reject test shared by the parallelogram and the two tail regions. */

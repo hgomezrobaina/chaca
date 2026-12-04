@@ -1,3 +1,4 @@
+import { RandomBinding } from "../random/random-binding";
 import { ChacaError } from "../../errors";
 import { ChacaModules } from "../../modules";
 import { InputTreeNode, KeyValueNode, RefValueNode } from "../input-tree/core";
@@ -6,25 +7,34 @@ import { SchemaCount } from "../schema-resolver/value-object/schema-count";
 import { SchemaCountExecutor } from "../schema-resolver/value-object/schema-count-executor";
 import { ChacaUtils } from "../utils";
 import { DatasetSchema } from "./interfaces/dataset-schema";
+import { DEFAULT_SCHEMA_NAME } from "../schema/core/default-name";
 
 interface Props {
   schemas: DatasetSchema[];
   verbose: boolean;
   seed: number | null;
+  /**
+   * One schema exported on its own: its sub-streams are keyed with the default
+   * schema name, so the file name does not change the data of a seed.
+   */
+  singleSchema: boolean;
 }
 
 export class DatasetResolver<K = any> {
   private resolvers: SchemaResolver[] = [];
   private readonly verbose: boolean;
   private readonly seed: number | null;
+  private readonly singleSchema: boolean;
 
   constructor(
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
-    { schemas, verbose, seed }: Props,
+    { schemas, verbose, seed, singleSchema }: Props,
   ) {
     this.verbose = verbose;
     this.seed = seed;
+    this.singleSchema = singleSchema;
     this.createSchemaResolvers(schemas);
     this.validateNotRepeatSchemaNames(schemas);
     this.injectSchemas();
@@ -57,7 +67,7 @@ export class DatasetResolver<K = any> {
   private createSchemaResolvers(schemas: DatasetSchema[]): void {
     this.resolvers = schemas.map((schema, schemaIndex) => {
       if (typeof schema === "object" && schema !== null) {
-        return new SchemaResolver(this.utils, this.modules, {
+        return new SchemaResolver(this.utils, this.binding, this.modules, {
           name: schema.name,
           input: schema.schema.input,
           countExecutor: SchemaCountExecutor.create({
@@ -69,6 +79,7 @@ export class DatasetResolver<K = any> {
           schemaIndex: schemaIndex,
           consoleVerbose: this.verbose,
           seed: this.seed,
+          streamName: this.singleSchema ? DEFAULT_SCHEMA_NAME : schema.name,
         });
       } else {
         const message = `You must provide a object with the schema configuration. Example: { name: 'User', schema: UserSchema, documents: 50 }`;

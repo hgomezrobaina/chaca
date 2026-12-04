@@ -8,6 +8,7 @@ import {
   FileConfig,
 } from "../export/interfaces/export";
 import { ChacaUtils } from "../utils";
+import { RandomBinding } from "../random/random-binding";
 import { GeneratorFilter } from "../export/resolvers/generator-filter/generator-filter";
 import { DumpResolver } from "../export/resolvers/dump/dump";
 import { DumpFile } from "../export/generators/generator/generator";
@@ -24,6 +25,7 @@ export class Dataset<K = any> implements CliExportable {
   constructor(
     private readonly schemas: DatasetSchema[],
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
     private readonly fileWriter: FileWriter = new UnavailableFileWriter(),
     private readonly seed: number | null = null,
@@ -39,10 +41,16 @@ export class Dataset<K = any> implements CliExportable {
    */
   transform(props: DumpConfig): Promise<DumpFile[]> {
     const filter = new GeneratorFilter(this.utils);
-    const resolver = new DumpResolver(this.utils, this.modules, filter, {
-      ...props,
-      seed: this.resolveSeed({ seed: props.seed }) ?? undefined,
-    });
+    const resolver = new DumpResolver(
+      this.utils,
+      this.binding,
+      this.modules,
+      filter,
+      {
+        ...props,
+        seed: this.resolveSeed({ seed: props.seed }) ?? undefined,
+      },
+    );
 
     return resolver.relational(this.schemas);
   }
@@ -60,6 +68,7 @@ export class Dataset<K = any> implements CliExportable {
     const filter = new GeneratorFilter(this.utils);
     const resolver = new ExportResolver(
       this.utils,
+      this.binding,
       this.modules,
       filter,
       this.fileWriter,
@@ -91,11 +100,17 @@ export class Dataset<K = any> implements CliExportable {
    * @returns Promise<K>
    */
   async generate(config?: GenerateConfig): Promise<K> {
-    const resolver = new DatasetResolver<K>(this.utils, this.modules, {
-      schemas: this.schemas,
-      verbose: false,
-      seed: this.resolveSeed({ seed: config?.seed }),
-    });
+    const resolver = new DatasetResolver<K>(
+      this.utils,
+      this.binding,
+      this.modules,
+      {
+        schemas: this.schemas,
+        verbose: false,
+        seed: this.resolveSeed({ seed: config?.seed }),
+        singleSchema: false,
+      },
+    );
 
     return await resolver.resolve();
   }

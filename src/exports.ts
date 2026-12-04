@@ -140,7 +140,6 @@ export {
 
 export { Schema, DatasetStore, Chaca, ChacaUtils, ChacaModules, Language };
 
-export type { RandomSource } from "./core/random/random-source";
 export type {
   GenerateConfig,
   SeededConfig,

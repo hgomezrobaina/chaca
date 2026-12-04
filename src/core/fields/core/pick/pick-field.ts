@@ -1,4 +1,5 @@
 import { DatasetStore } from "../../../dataset-store/dataset-store";
+import { ChacaModules } from "../../../../modules";
 
 export interface PickFieldProps<V = any> {
   values: V[];
@@ -18,6 +19,12 @@ export type PickCountFunctionProps<C = any> = {
   currentFields: C;
   /** Store to interact with all dataset schemas */
   store: DatasetStore;
+  /**
+   * Modules drawing from the seed of the generation in course. Use them instead
+   * of the global `modules` after an `await`, where the global ones are no
+   * longer seeded.
+   */
+  modules: ChacaModules;
 };
 
 export class PickField<V = any> {

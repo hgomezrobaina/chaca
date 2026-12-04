@@ -121,9 +121,17 @@ export class ChacaInputTree {
         route: actualRoute,
         purpose: SubStreamPurpose.PossibleNull,
       }),
+      this.streams.callFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.PossibleNull,
+      }),
     );
     const arrayMapper = new IsArrayMapper(
       this.streams.datatypeFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.IsArray,
+      }),
+      this.streams.callFor({
         route: actualRoute,
         purpose: SubStreamPurpose.IsArray,
       }),
@@ -146,8 +154,10 @@ export class ChacaInputTree {
         isArray,
         possibleNull,
         object.type.fun,
-        this.streams.modulesFor({ route: actualRoute }),
-        this.streams.callFor({ route: actualRoute }),
+        this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Value,
+        }),
       );
     } else if (object.type instanceof PickFieldResolver) {
       const values = new Values({
@@ -164,6 +174,10 @@ export class ChacaInputTree {
         count: object.type.values.count,
         options: values,
         route: actualRoute.string(),
+        fieldCall: this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Value,
+        }),
       });
 
       returnNode = new PickValueNode(
@@ -180,10 +194,17 @@ export class ChacaInputTree {
         purpose: SubStreamPurpose.Value,
       });
 
-      const options = new ChancesArray(valueUtils, {
-        options: object.type.values,
-        route: actualRoute.string(),
-      });
+      const options = new ChancesArray(
+        valueUtils,
+        this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Value,
+        }),
+        {
+          options: object.type.values,
+          route: actualRoute.string(),
+        },
+      );
 
       returnNode = new ProbabilityValueNode(
         actualRoute,
@@ -222,6 +243,10 @@ export class ChacaInputTree {
 
       const newRefNode = new RefValueNode(
         refUtils,
+        this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Ref,
+        }),
         actualRoute,
         isArray,
         possibleNull,
@@ -283,8 +308,10 @@ export class ChacaInputTree {
           new NotArray(),
           new NotNull(),
           object.type.type.fun,
-          this.streams.modulesFor({ route: actualRoute }),
-          this.streams.callFor({ route: actualRoute }),
+          this.streams.callFor({
+            route: actualRoute,
+            purpose: SubStreamPurpose.Value,
+          }),
         );
 
         returnNode = new KeyValueNode(actualRoute, customNode);
@@ -296,6 +323,10 @@ export class ChacaInputTree {
 
         const refValueNode = new RefValueNode(
           refUtils,
+          this.streams.callFor({
+            route: actualRoute,
+            purpose: SubStreamPurpose.Ref,
+          }),
           actualRoute,
           new NotArray(),
           new NotNull(),

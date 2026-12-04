@@ -41,6 +41,7 @@ export const mysql: CommandModule<{}, Props> = {
       declarationOnly,
       skipInvalid,
       generateIds,
+      seed,
     } = argv;
 
     await run({
@@ -56,6 +57,7 @@ export const mysql: CommandModule<{}, Props> = {
       },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };

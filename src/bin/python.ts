@@ -36,6 +36,7 @@ export const python: CommandModule<{}, Props> = {
       indent,
       skipInvalid,
       declarationOnly,
+      seed,
     } = argv;
 
     await run({
@@ -51,6 +52,7 @@ export const python: CommandModule<{}, Props> = {
       },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };

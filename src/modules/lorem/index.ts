@@ -1,4 +1,5 @@
 import { loremIpsum } from "lorem-ipsum";
+import { ChacaUtils } from "../../core/utils";
 import { DatatypeModule } from "../datatype";
 import { Language, LanguageProps } from "../../core/locale/language";
 import { LocaleCategoryResolver } from "../../core/locale/locale-category-resolver";
@@ -38,6 +39,7 @@ export class LoremModule {
   constructor(
     private readonly datatypeModule: DatatypeModule,
     private readonly locales: LocaleCategoryResolver,
+    private readonly utils: ChacaUtils,
   ) {}
 
   /** The vocabulary `lorem-ipsum` draws from for a registered locale. */
@@ -80,6 +82,7 @@ export class LoremModule {
         : undefined;
 
     return loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       suffix: separator,
       count: cant,
@@ -118,6 +121,7 @@ export class LoremModule {
       typeof wordsMax === "number" && wordsMax > 0 ? wordsMax : undefined;
 
     return loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       units: "sentences",
       count: cant,
@@ -138,6 +142,7 @@ export class LoremModule {
     const cant = typeof wordCount === "number" && wordCount > 0 ? wordCount : 3;
 
     const words = loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       count: cant,
       units: "words",
@@ -169,6 +174,7 @@ export class LoremModule {
         : this.datatypeModule.int({ min: 5, max: 10 });
 
     return loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       units: "words",
       count: count,
@@ -185,6 +191,7 @@ export class LoremModule {
    */
   word({ language }: LanguageProps = {}): string {
     return loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       units: "words",
       count: 1,
@@ -209,6 +216,7 @@ export class LoremModule {
         : this.datatypeModule.int({ min: 3, max: 10 });
 
     return loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       paragraphUpperBound: count,
       paragraphLowerBound: count,
@@ -236,6 +244,7 @@ export class LoremModule {
       typeof wordsMax === "number" && wordsMax > 0 ? wordsMax : undefined;
 
     return loremIpsum({
+      random: () => this.utils.next(),
       format: "plain",
       units: "sentences",
       count: 1,

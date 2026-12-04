@@ -1,5 +1,6 @@
 import { WrongArrayDefinitionError } from "../../../../errors";
 import { DatatypeModule } from "../../../../modules/datatype";
+import { FieldCall } from "../../../random/field-call";
 import { FieldIsArray } from "../../../schema-resolver/value-object/array";
 import {
   FunctionArray,
@@ -15,7 +16,10 @@ interface Props {
 }
 
 export class IsArrayMapper {
-  constructor(private readonly datatypeModule: DatatypeModule) {}
+  constructor(
+    private readonly datatypeModule: DatatypeModule,
+    private readonly fieldCall: FieldCall,
+  ) {}
 
   execute({ value, route }: Props): IsArray {
     if (!value.isValid()) {
@@ -34,6 +38,7 @@ export class IsArrayMapper {
       type = new FunctionArray(this.datatypeModule, {
         func: result,
         route: route,
+        fieldCall: this.fieldCall,
       });
     } else if (typeof result === "object" && result !== null) {
       type = new LimitsArray(this.datatypeModule, {

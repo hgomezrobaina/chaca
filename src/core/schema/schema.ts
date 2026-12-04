@@ -7,6 +7,7 @@ import {
 } from "../export/interfaces/export";
 import { SchemaResolver } from "../schema-resolver/schema-resolver";
 import { ChacaUtils } from "../utils";
+import { RandomBinding } from "../random/random-binding";
 import { ChacaModules } from "../../modules";
 import { GeneratorFilter } from "../export/resolvers/generator-filter/generator-filter";
 import { DumpResolver } from "../export/resolvers/dump/dump";
@@ -32,6 +33,7 @@ export class Schema<K = any> implements CliExportable {
   constructor(
     readonly input: SchemaInput,
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
     private readonly fileWriter: FileWriter = new UnavailableFileWriter(),
     private readonly seed: number | null = null,
@@ -47,7 +49,13 @@ export class Schema<K = any> implements CliExportable {
    */
   async transform(documents: number, props: DumpConfig): Promise<DumpFile[]> {
     const filter = new GeneratorFilter(this.utils);
-    const resolver = new DumpResolver(this.utils, this.modules, filter, props);
+    const resolver = new DumpResolver(
+      this.utils,
+      this.binding,
+      this.modules,
+      filter,
+      props,
+    );
 
     const data = await this.generate({ count: documents, seed: props.seed });
 
@@ -68,15 +76,18 @@ export class Schema<K = any> implements CliExportable {
     const filter = new GeneratorFilter(this.utils);
     const resolver = new ExportResolver(
       this.utils,
+      this.binding,
       this.modules,
       filter,
       this.fileWriter,
       { ...config, seed: this.resolveSeed({ seed: config.seed }) ?? undefined },
     );
 
-    const routes = await resolver.relational([
-      { name: config.filename, documents: documents, schema: this },
-    ]);
+    const routes = await resolver.single({
+      name: config.filename,
+      documents: documents,
+      schema: this,
+    });
 
     return routes;
   }
@@ -127,22 +138,28 @@ export class Schema<K = any> implements CliExportable {
   }: GenerateProps): Promise<K[]> {
     const name = DEFAULT_SCHEMA_NAME;
 
-    const schemaToResolve = new SchemaResolver<K>(this.utils, this.modules, {
-      name: name,
-      input: this.input,
-      count: new SchemaCount({
+    const schemaToResolve = new SchemaResolver<K>(
+      this.utils,
+      this.binding,
+      this.modules,
+      {
         name: name,
-        singleSchema: true,
-      }),
-      countExecutor: SchemaCountExecutor.create({
-        value: countDocuments,
-        singleSchema: true,
-        name: name,
-      }),
-      schemaIndex: 0,
-      consoleVerbose: false,
-      seed: this.resolveSeed({ seed: seed }),
-    });
+        input: this.input,
+        count: new SchemaCount({
+          name: name,
+          singleSchema: true,
+        }),
+        countExecutor: SchemaCountExecutor.create({
+          value: countDocuments,
+          singleSchema: true,
+          name: name,
+        }),
+        schemaIndex: 0,
+        consoleVerbose: false,
+        seed: this.resolveSeed({ seed: seed }),
+        streamName: name,
+      },
+    );
 
     return schemaToResolve.resolve();
   }

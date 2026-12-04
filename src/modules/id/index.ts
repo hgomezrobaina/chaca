@@ -2,8 +2,8 @@ import { DatatypeModule } from "../datatype";
 import { ArgDate } from "../date";
 import { ChacaUtils } from "../../core/utils";
 import { RandomBytes } from "../../core/random/random-bytes";
-import { factory } from "ulid";
-import { init } from "@paralleldrive/cuid2";
+import { CuidGenerator } from "./core/cuid-generator";
+import { UlidGenerator } from "./core/ulid-generator";
 import { v4 } from "uuid";
 import { customRandom, urlAlphabet } from "nanoid";
 
@@ -15,23 +15,25 @@ export type UlidProps = {
   refDate?: ArgDate;
 };
 
+export type CuidProps = {
+  refDate?: ArgDate;
+};
+
 const NANOID_DEFAULT_LENGTH = 20;
-const CUID_FINGERPRINT_LENGTH = 32;
 
 export class IdModule {
   private readonly randomBytes: RandomBytes;
-  private readonly ulidGenerator: (seedTime?: number) => string;
+  private readonly ulidGenerator: UlidGenerator;
   private readonly nanoidGenerators = new Map<number, () => string>();
-  private cuidGenerator: (() => string) | null = null;
+  private readonly cuidGenerator: CuidGenerator;
 
   constructor(
     private readonly datatypeModule: DatatypeModule,
     private readonly utils: ChacaUtils,
   ) {
     this.randomBytes = new RandomBytes(this.utils);
-    this.ulidGenerator = factory(() => {
-      return this.utils.next();
-    });
+    this.ulidGenerator = new UlidGenerator(this.utils);
+    this.cuidGenerator = new CuidGenerator(this.utils);
   }
 
   /**
@@ -95,12 +97,15 @@ export class IdModule {
   }
 
   /**
-   * Generates a [ULID](https://github.com/ulid/javascript)
+   * Generates a [ULID](https://github.com/ulid/spec)
    *
    * The first 10 characters encode a timestamp. Without `refDate` it is the current time, so
    * the prefix changes between runs even with a seed; pass a `refDate` to make the whole value reproducible.
    *
    * @param args.refDate The date encoded in the timestamp. Defaults to `new Date()`.
+   *
+   * @throws ChacaError if `refDate` is not a valid date or falls outside what a ULID can encode
+   * (from 1970-01-01 to 2^48 - 1 milliseconds later).
    *
    * @example
    * modules.id.ulid() // "01ARZ3NDEKTSV4RRFFQ69G5FAV"
@@ -109,45 +114,32 @@ export class IdModule {
    * @returns string
    */
   ulid({ refDate }: UlidProps = {}): string {
-    if (refDate === undefined) {
-      return this.ulidGenerator();
-    }
+    const time =
+      refDate === undefined ? Date.now() : this.argToDate(refDate).getTime();
 
-    return this.ulidGenerator(this.argToDate(refDate).getTime());
+    return this.ulidGenerator.execute({ time });
   }
 
   /**
-   * Generates a [CUID](https://github.com/paralleldrive/cuid2)
+   * Generates a [CUID2](https://github.com/paralleldrive/cuid2)
    *
-   * `cuid2` hashes the current time into every id, so the value changes between runs even with a
-   * seed: the library offers no way to fix the timestamp it reads.
+   * Built with the algorithm of `cuid2`, which hashes a timestamp into every id. Without `refDate`
+   * it is the current time, so the value changes between runs even with a seed; pass a `refDate`
+   * to make it reproducible.
+   *
+   * @param args.refDate The date hashed into the id. Defaults to `new Date()`.
    *
    * @example
    * modules.id.cuid() // "tz4a98xxat96iws9zmbrgj3a"
+   * modules.id.cuid({ refDate: "2024-01-01T00:00:00.000Z" }) // "k2m9x0c5u7v1q3w8e4r6t0yz"
    *
    * @returns string
    */
-  cuid(): string {
-    if (this.cuidGenerator === null) {
-      this.cuidGenerator = init({
-        random: () => {
-          return this.utils.next();
-        },
-        fingerprint: this.cuidFingerprint(),
-      });
-    }
+  cuid({ refDate }: CuidProps = {}): string {
+    const time =
+      refDate === undefined ? Date.now() : this.argToDate(refDate).getTime();
 
-    return this.cuidGenerator();
-  }
-
-  private cuidFingerprint(): string {
-    let fingerprint = "";
-
-    while (fingerprint.length < CUID_FINGERPRINT_LENGTH) {
-      fingerprint += Math.floor(this.utils.next() * 36).toString(36);
-    }
-
-    return fingerprint;
+    return this.cuidGenerator.execute({ time });
   }
 
   private argToDate(date: ArgDate): Date {

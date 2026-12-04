@@ -5,10 +5,13 @@ import {
   Chance as IChance,
 } from "../../../../fields/core/probability/probability-field";
 import { DocumentTree } from "../../../../result-tree/classes/document/document-tree";
+import { FieldCall } from "../../../../random/field-call";
 
 interface Props {
   value: IChance;
   route: string;
+  /** Runs a chance function on the field's value stream */
+  fieldCall: FieldCall;
 }
 
 interface ProbabilityProps {
@@ -19,6 +22,7 @@ interface ProbabilityProps {
 interface FunctionProps {
   func: ChanceFunction;
   route: string;
+  fieldCall: FieldCall;
 }
 
 interface ValueProps {
@@ -27,13 +31,17 @@ interface ValueProps {
 }
 
 export abstract class Chance {
-  static create({ value, route }: Props): Chance {
+  static create({ value, route, fieldCall }: Props): Chance {
     let type: Chance;
 
     if (typeof value === "number") {
       type = new ProbabilityChance({ value: value, route: route });
     } else if (typeof value === "function") {
-      type = new FunctionChance({ func: value, route: route });
+      type = new FunctionChance({
+        func: value,
+        route: route,
+        fieldCall: fieldCall,
+      });
     } else {
       throw new WrongProbabilityFieldDefinitionError(
         route,
@@ -75,18 +83,25 @@ export class ProbabilityChance extends Chance {
 export class FunctionChance extends Chance {
   private readonly route: string;
   private readonly func: ChanceFunction;
+  private readonly fieldCall: FieldCall;
 
-  constructor({ func, route }: FunctionProps) {
+  constructor({ func, route, fieldCall }: FunctionProps) {
     super();
 
     this.func = func;
     this.route = route;
+    this.fieldCall = fieldCall;
   }
 
   async value({ currentDocument, store }: ValueProps): Promise<number> {
-    const result = await this.func({
-      store: store,
-      currentFields: currentDocument.getDocumentObject(),
+    const result = await this.fieldCall.execute({
+      call: (modules) => {
+        return this.func({
+          store: store,
+          currentFields: currentDocument.getDocumentObject(),
+          modules: modules,
+        });
+      },
     });
 
     let type: Chance;

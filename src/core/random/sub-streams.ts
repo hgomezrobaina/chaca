@@ -3,6 +3,7 @@ import { DatatypeModule } from "../../modules/datatype";
 import { NodeRoute } from "../input-tree/core/node/value-object/route";
 import { ChacaUtils } from "../utils";
 import { FieldCall } from "./field-call";
+import { RandomBinding } from "./random-binding";
 import { SeededRandomSource } from "./seeded-random-source";
 import { SeedDeriver } from "./seed-deriver";
 import { SubStreamKey } from "./sub-stream-key";
@@ -10,15 +11,13 @@ import { SubStreamPurpose } from "./sub-stream-purpose";
 
 interface Props {
   seed: number | null;
+  /** Schema part of every key: the schema name, or the default one for a single schema */
+  schema: string;
 }
 
 interface StreamProps {
   route: NodeRoute;
   purpose: SubStreamPurpose;
-}
-
-interface ModulesProps {
-  route: NodeRoute;
 }
 
 interface Stream {
@@ -38,15 +37,18 @@ interface Stream {
  */
 export class SubStreams {
   private readonly seed: number | null;
+  private readonly schema: string;
   private readonly streams: Stream[] = [];
   private readonly deriver = new SeedDeriver();
 
   constructor(
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
-    { seed }: Props,
+    { seed, schema }: Props,
   ) {
     this.seed = seed;
+    this.schema = schema;
   }
 
   utilsFor(props: StreamProps): ChacaUtils {
@@ -66,48 +68,27 @@ export class SubStreams {
   }
 
   /**
-   * The modules a field function receives in its props: the instance's own
-   * ones without a seed, and a fork of them over the field's value stream with one.
+   * Runs a user function of the field with the global `modules` bound to the
+   * stream of `purpose`, and with the modules it receives in its props drawing
+   * from that same stream. Without a seed it just runs it with the instance's modules.
    */
-  modulesFor({ route }: ModulesProps): ChacaModules {
+  callFor(props: StreamProps): FieldCall {
     if (this.seed === null) {
-      return this.modules;
+      return new FieldCall(this.binding, null, this.modules);
     }
 
-    const stream = this.stream(this.seed, {
-      route: route,
-      purpose: SubStreamPurpose.Value,
-    });
+    const stream = this.stream(this.seed, props);
 
     if (stream.modules === null) {
       stream.modules = this.modules.fork(stream.utils);
     }
 
-    return stream.modules;
-  }
-
-  /**
-   * Runs a field function with the global `modules` bound to the field's value
-   * stream. Without a seed it just runs it.
-   */
-  callFor({ route }: ModulesProps): FieldCall {
-    if (this.seed === null) {
-      return new FieldCall(this.utils, null);
-    }
-
-    const stream = this.stream(this.seed, {
-      route: route,
-      purpose: SubStreamPurpose.Value,
-    });
-
-    return new FieldCall(this.utils, stream.utils);
+    return new FieldCall(this.binding, stream.utils, stream.modules);
   }
 
   private stream(seed: number, { route, purpose }: StreamProps): Stream {
-    const [schema] = route.array();
-
     const key = new SubStreamKey({
-      schema: schema,
+      schema: this.schema,
       route: route.pop(),
       purpose: purpose,
     });

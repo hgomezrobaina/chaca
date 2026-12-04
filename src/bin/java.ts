@@ -43,6 +43,7 @@ export const java: CommandModule<{}, Props> = {
       skipInvalid,
       declarationOnly,
       package: ipackage,
+      seed,
     } = argv;
 
     await run({
@@ -58,6 +59,7 @@ export const java: CommandModule<{}, Props> = {
       },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };

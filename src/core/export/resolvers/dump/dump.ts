@@ -1,3 +1,4 @@
+import { RandomBinding } from "../../../random/random-binding";
 import { ChacaModules } from "../../../../modules";
 import { DatasetSchema } from "../../../dataset-resolver/interfaces/dataset-schema";
 import { DatasetResolver } from "../../../dataset-resolver/dataset-resolver";
@@ -20,6 +21,7 @@ export class DumpResolver {
 
   constructor(
     private readonly utils: ChacaUtils,
+    private readonly binding: RandomBinding,
     private readonly modules: ChacaModules,
     private readonly filter: GeneratorFilter,
     config: DumpConfig,
@@ -54,11 +56,17 @@ export class DumpResolver {
   async relational(schemas: DatasetSchema[]): Promise<DumpFile[]> {
     const generator = this.filter.execute(this.format.value());
 
-    const resolver = new DatasetResolver(this.utils, this.modules, {
-      schemas: schemas,
-      verbose: this.verbose.value(),
-      seed: this.seed,
-    });
+    const resolver = new DatasetResolver(
+      this.utils,
+      this.binding,
+      this.modules,
+      {
+        schemas: schemas,
+        verbose: this.verbose.value(),
+        seed: this.seed,
+        singleSchema: false,
+      },
+    );
 
     const result = await generator.dumpRelational({
       resolver: resolver,

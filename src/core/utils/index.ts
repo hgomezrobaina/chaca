@@ -36,31 +36,7 @@ export interface ReplaceSymbolsProps {
 export class ChacaUtils {
   private readonly datatypeModule = new DatatypeModule(this);
 
-  private bound: RandomSource | null = null;
-
   constructor(private readonly source: RandomSource = new MathRandomSource()) {}
-
-  /**
-   * Makes `next()` draw from `source` until `unbind` is called, and returns what
-   * was bound before so the caller can restore it.
-   *
-   * It is the one piece of mutable state in the seed support. It is only held
-   * across a synchronous call (a field function), never across an `await`, so
-   * two seeded generations cannot overlap inside it.
-   */
-  bind(source: RandomSource): RandomSource | null {
-    const previous = this.bound;
-    this.bound = source;
-
-    return previous;
-  }
-
-  /**
-   * Restores what `bind` returned (`null` when nothing was bound).
-   */
-  unbind(previous: RandomSource | null): void {
-    this.bound = previous;
-  }
 
   /**
    * Returns a pseudo-random number in the interval `[0, 1)`.
@@ -74,10 +50,6 @@ export class ChacaUtils {
    * @returns number
    */
   next(): number {
-    if (this.bound) {
-      return this.bound.next();
-    }
-
     return this.source.next();
   }
 

@@ -20,7 +20,8 @@ export const json: CommandModule<{}, Props> = {
     ...indent,
   },
   handler: async (argv) => {
-    const { config, count, filename, output, separate, zip, indent } = argv;
+    const { config, count, filename, output, separate, zip, indent, seed } =
+      argv;
 
     await run({
       count: count,
@@ -28,6 +29,7 @@ export const json: CommandModule<{}, Props> = {
       format: { ext: "json", zip: zip, indent: indent, separate: separate },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };

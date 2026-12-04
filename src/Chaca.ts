@@ -8,6 +8,7 @@ import { DumpConfig, FileConfig } from "./core/export/interfaces/export";
 import { PickField, PickFieldProps } from "./core/fields/core/pick/pick-field";
 import { ChacaModules } from "./modules";
 import { SeededRandomSource } from "./core/random/seeded-random-source";
+import { RandomBinding } from "./core/random/random-binding";
 import { SeedValidator } from "./core/random/seed-validator";
 import { SeededConfig } from "./core/random/interfaces/seed";
 import { GeneratorFilter } from "./core/export/resolvers/generator-filter/generator-filter";
@@ -30,7 +31,7 @@ import { Schema } from "./core/schema/schema";
 interface InstanceProps {
   /** Seed every generation of the instance uses unless the call brings its own */
   seed: number | null;
-  /** The utils the global `modules` draw from, which seeded generations bind */
+  /** The root instance's utils, which generations without a seed draw from */
   rootUtils: ChacaUtils;
 }
 
@@ -41,6 +42,8 @@ export class Chaca {
     /** Modules of this instance. On a `seeded` one they draw from its seed */
     readonly modules: ChacaModules,
     readonly utils: ChacaUtils,
+    /** What the global `utils` draw from; seeded field functions swap it while they run */
+    private readonly binding: RandomBinding,
     private readonly fileWriter: FileWriter,
     instance?: InstanceProps,
   ) {
@@ -66,10 +69,16 @@ export class Chaca {
 
     const utils = new ChacaUtils(new SeededRandomSource(seed));
 
-    return new Chaca(this.modules.fork(utils), utils, this.fileWriter, {
-      seed: seed,
-      rootUtils: this.instance.rootUtils,
-    });
+    return new Chaca(
+      this.modules.fork(utils),
+      utils,
+      this.binding,
+      this.fileWriter,
+      {
+        seed: seed,
+        rootUtils: this.instance.rootUtils,
+      },
+    );
   }
 
   /**
@@ -86,6 +95,7 @@ export class Chaca {
     const newSchema = new Schema<K>(
       input,
       this.instance.rootUtils,
+      this.binding,
       this.modules,
       this.fileWriter,
       this.instance.seed,
@@ -188,6 +198,7 @@ export class Chaca {
     const filter = new GeneratorFilter(this.utils);
     const resolver = new ExportResolver(
       this.utils,
+      this.binding,
       this.modules,
       filter,
       this.fileWriter,
@@ -207,6 +218,7 @@ export class Chaca {
     const dataset = new Dataset<K>(
       schemas,
       this.instance.rootUtils,
+      this.binding,
       this.modules,
       this.fileWriter,
       this.instance.seed,
@@ -277,7 +289,13 @@ export class Chaca {
    */
   transform(data: any, props: DumpConfig): DumpFile[] {
     const filter = new GeneratorFilter(this.utils);
-    const resolver = new DumpResolver(this.utils, this.modules, filter, props);
+    const resolver = new DumpResolver(
+      this.utils,
+      this.binding,
+      this.modules,
+      filter,
+      props,
+    );
 
     return resolver.data(data);
   }

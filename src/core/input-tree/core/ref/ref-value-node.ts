@@ -8,6 +8,7 @@ import {
 } from "../../../../errors";
 import { GenerateProps, InputTreeNode } from "../node/input-tree-node";
 import { ChacaUtils } from "../../../utils";
+import { FieldCall } from "../../../random/field-call";
 import { FieldToRefObject } from "../../../fields/core/ref/ref-field";
 import { SchemaStore } from "../../../schema-store/schema-store";
 import { DatasetStore } from "../../../dataset-store/dataset-store";
@@ -31,6 +32,8 @@ export class RefValueNode extends InputTreeNode {
 
   constructor(
     private readonly utils: ChacaUtils,
+    /** Runs the `where` filter on the field's ref stream */
+    private readonly fieldCall: FieldCall,
     route: NodeRoute,
     isArray: IsArray,
     possibleNull: PossibleNull,
@@ -157,15 +160,20 @@ export class RefValueNode extends InputTreeNode {
       let isAccepted: boolean;
 
       try {
-        isAccepted = await where({
-          refFields: this.refFieldsOf(refDocument, refItSelf),
-          currentFields: currentFields,
-          store: new DatasetStore({
-            schemasStore: this.schemasStore,
-            omitCurrentDocument: refDocument,
-            omitResolver: currentSchemaResolver,
-            caller: caller,
-          }),
+        isAccepted = await this.fieldCall.execute({
+          call: (modules) => {
+            return where({
+              refFields: this.refFieldsOf(refDocument, refItSelf),
+              currentFields: currentFields,
+              store: new DatasetStore({
+                schemasStore: this.schemasStore,
+                omitCurrentDocument: refDocument,
+                omitResolver: currentSchemaResolver,
+                caller: caller,
+              }),
+              modules: modules,
+            });
+          },
         });
       } catch (error) {
         if (error instanceof ChacaError) {
@@ -349,6 +357,7 @@ export class RefValueNode extends InputTreeNode {
   getNoArrayNode(): InputTreeNode {
     const newRefNode = new RefValueNode(
       this.utils,
+      this.fieldCall,
       this.route,
       new NotArray(),
       new NotNull(),

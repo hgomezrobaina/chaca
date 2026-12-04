@@ -71,6 +71,7 @@ export const csv: CommandModule<{}, Props> = {
       trimFields,
       trimHeaders,
       unwindArrays,
+      seed,
     } = argv;
 
     await run({
@@ -87,6 +88,7 @@ export const csv: CommandModule<{}, Props> = {
       },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };
