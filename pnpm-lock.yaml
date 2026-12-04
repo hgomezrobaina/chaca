@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@paralleldrive/cuid2':
-        specifier: ^2.2.2
-        version: 2.3.1
+      '@noble/hashes':
+        specifier: ^1.8.0
+        version: 1.8.0
       adm-zip:
         specifier: ^0.6.0
         version: 0.6.1
@@ -29,9 +29,9 @@ importers:
       nanoid:
         specifier: ^3.3.16
         version: 3.3.19
-      ulid:
-        specifier: ^2.3.0
-        version: 2.4.0
+      pure-rand:
+        specifier: ^8.4.2
+        version: 8.4.2
       uuid:
         specifier: ^14.0.1
         version: 14.0.2
@@ -48,6 +48,9 @@ importers:
       '@ngneat/falso':
         specifier: ^8.0.2
         version: 8.0.2
+      '@paralleldrive/cuid2':
+        specifier: ^2.3.1
+        version: 2.3.1
       '@types/chance':
         specifier: ^1.1.8
         version: 1.1.8
@@ -126,6 +129,9 @@ importers:
       typescript-eslint:
         specifier: ^8.64.0
         version: 8.70.0(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+      ulid:
+        specifier: ^2.4.0
+        version: 2.4.0
       vitest:
         specifier: ^4.1.10
         version: 4.1.11(@types/node@26.6.2)(@vitest/coverage-istanbul@4.1.11)(@vitest/ui@4.1.11)(vite@8.3.0(@types/node@26.6.2)(esbuild@0.27.7)(tsx@4.23.13))
@@ -2612,6 +2618,9 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   readdirp@4.1.2:
     resolution: {integrity: sha512-GDhwkLfywWL2s6vEjyhri+eXmfH6j1L7JE27WhqLeYzoh/A3DBaYGEj2H/HFZCn/kMfim73FXxEJTw06WtxQwg==}
@@ -5519,6 +5528,8 @@ snapshots:
   prettier@3.9.8: {}
 
   punycode@2.3.1: {}
+
+  pure-rand@8.4.2: {}
 
   readdirp@4.1.2: {}
 
