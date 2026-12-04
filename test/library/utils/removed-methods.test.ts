@@ -12,7 +12,7 @@ describe("utils removed methods", () => {
 
   it("E2E-2: sumDateRange is not in the type of ChacaUtils", () => {
     const call = () => {
-      // @ts-expect-error sumDateRange was removed in 3.1.0
+      // @ts-expect-error sumDateRange was removed in 3.0.1
       return chaca.utils.sumDateRange({
         date: new Date(),
         value: 1,

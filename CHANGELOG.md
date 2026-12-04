@@ -1,4 +1,4 @@
-# chaca@3.1.0
+# chaca@3.0.1
 
 ## Features
 
@@ -62,11 +62,6 @@
 - **The rejection-sampling loops of `distribution.normal`, `logNormal`, `poisson` and `binomial` are capped** at 10 000 candidates and throw a `ChacaError` that names the distribution, instead of spinning forever with a source that never accepts.
 - **`distribution.poisson` with a `lambda` below 30 could hang forever** when the random number was very close to 1 (for example `lambda: 29` with `1 - 2^-53`): the cumulative probability stopped growing in floating point before reaching it. It now returns the last value the cumulative probability reaches; every other result stays the same.
 - **`date.between` ignored `from` and `to` given as text** (`"2020-01-01T00:00:00.000Z"`, as in its own example) and returned any date between 1900 and 2300. It now takes them like `past` and `future` do, and a bound that is not a valid date throws a `ChacaError` that names it. Without bounds, the range it picks is built in UTC instead of local time, so the same seed gives the same date on every time zone. Both cases give different values than in 3.0; with `Date` bounds nothing changes.
-
-# chaca@3.0.1
-
-## Fix
-
 - **`date.timeAgo()` used the plural unit even for an amount of 1** (`"1 days ago"`, `"hace 1 días"`). It now returns `"1 day ago"` / `"hace 1 día"`. The singular forms live in a new optional `timeAgoUnitsSingular` on `DateLocale`; a locale registered without it keeps the plural form, so existing custom locales are unaffected.
 
 # chaca@3.0.0
