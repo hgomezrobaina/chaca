@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modules } from "../../../src";
+import { ChacaError, modules } from "../../../src";
 import { validate, version } from "uuid";
 import { isCuid } from "@paralleldrive/cuid2";
 
@@ -28,6 +28,13 @@ describe("# Id modules test", () => {
 
     expect(value).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
   });
+
+  it.each(["not a date", "1969-12-31T23:59:59.999Z"])(
+    "id.ulid with refDate = %s. should throw a ChacaError",
+    (refDate) => {
+      expect(() => modules.id.ulid({ refDate })).toThrow(ChacaError);
+    },
+  );
 
   describe("id.nanoid", () => {
     const NANOID_ALPHABET = /^[A-Za-z0-9_-]+$/;

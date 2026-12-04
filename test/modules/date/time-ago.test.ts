@@ -1,7 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { modules } from "../../../src";
 
 const ITERATIONS = 200;
+
+const SINGULAR = {
+  days: "day",
+  hours: "hour",
+  minutes: "minute",
+  seconds: "second",
+  years: "year",
+  months: "month",
+} as const;
 
 const UNIT_RANGES = {
   days: { min: 1, max: 30 },
@@ -20,9 +29,11 @@ describe("date.timeAgo", () => {
           unit: unit as keyof typeof UNIT_RANGES,
         });
 
-        expect(value).toMatch(new RegExp(`^\\d+ ${unit} ago$`));
-
         const amount = Number(value.split(" ")[0]);
+        const word =
+          amount === 1 ? SINGULAR[unit as keyof typeof SINGULAR] : unit;
+
+        expect(value).toBe(`${amount} ${word} ago`);
         expect(amount).toBeGreaterThanOrEqual(range.min);
         expect(amount).toBeLessThanOrEqual(range.max);
       }
@@ -34,7 +45,7 @@ describe("date.timeAgo", () => {
       const value = modules.date.timeAgo();
 
       expect(value).toMatch(
-        /^\d+ (years|seconds|minutes|days|hours|months) ago$/,
+        /^\d+ (years?|seconds?|minutes?|days?|hours?|months?) ago$/,
       );
     }
   });
@@ -43,5 +54,26 @@ describe("date.timeAgo", () => {
     const value = modules.date.timeAgo({ unit: "fortnights" as any });
 
     expect(value).toMatch(/^\d+ fortnights ago$/);
+  });
+
+  it("amount = 1. should use the singular unit", () => {
+    const int = vi.spyOn(modules.datatype, "int").mockReturnValue(1);
+
+    try {
+      expect(modules.date.timeAgo({ unit: "days" })).toBe("1 day ago");
+      expect(modules.date.timeAgo({ unit: "months" })).toBe("1 month ago");
+    } finally {
+      int.mockRestore();
+    }
+  });
+
+  it("amount = 2. should keep the plural unit", () => {
+    const int = vi.spyOn(modules.datatype, "int").mockReturnValue(2);
+
+    try {
+      expect(modules.date.timeAgo({ unit: "days" })).toBe("2 days ago");
+    } finally {
+      int.mockRestore();
+    }
   });
 });

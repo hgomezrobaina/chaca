@@ -1,3 +1,4 @@
+import { ChacaModules } from "../../../../modules";
 import { DatasetStore } from "../../../dataset-store/dataset-store";
 
 export type CustomFieldProps<C = any> = {
@@ -5,6 +6,12 @@ export type CustomFieldProps<C = any> = {
   currentFields: C;
   /** Store to interact with all dataset schemas */
   store: DatasetStore;
+  /**
+   * Modules drawing from the seed of the generation in course. Use them instead
+   * of the global `modules` after an `await`, where the global ones are no
+   * longer seeded.
+   */
+  modules: ChacaModules;
 };
 
 /**

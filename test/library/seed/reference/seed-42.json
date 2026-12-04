@@ -1,0 +1,256 @@
+{
+  "User": [
+    {
+      "id": 1,
+      "uuid": "ae8267e1-4be0-4bf5-a900-0f438bcace9a",
+      "ulid": "01HK153X00DZA2QNNYCNRTK381",
+      "cuid": "ryjbjqps5zyq8k51s7o2z5eg",
+      "name": "William Bradley Owens Williams",
+      "email": "kayla045@comcast.com",
+      "bio": null,
+      "score": 47.084440116201826,
+      "visits": 3,
+      "signup": "2022-05-11T15:09:51.588Z",
+      "anyDate": "2021-03-01T03:54:49.557Z",
+      "plan": "team",
+      "tags": [
+        "e",
+        "b"
+      ],
+      "color": "red",
+      "phones": [
+        "1-268 305 550 66",
+        "248 611 254 12"
+      ]
+    },
+    {
+      "id": 2,
+      "uuid": "3e056f7f-39bc-43e2-bb04-5521eae62bca",
+      "ulid": "01HK153X00KKGKZS8RMPYAG6W7",
+      "cuid": "v9mpf59tq25d3bmi0rqsi89n",
+      "name": "Jayden Wesley Hobbs Lewis",
+      "email": "esther6@msn.com",
+      "bio": "aliqua excepteur tempor quis",
+      "score": 51.367721940877765,
+      "visits": 4,
+      "signup": "2023-08-13T08:37:16.434Z",
+      "anyDate": "2241-03-20T05:54:16.528Z",
+      "plan": "free",
+      "tags": [
+        "d",
+        "b"
+      ],
+      "color": "blue",
+      "phones": [
+        "243 548 134 09",
+        "47 638 132 71",
+        "670 726 864 58"
+      ]
+    },
+    {
+      "id": 3,
+      "uuid": "2a0b158f-194f-423e-96d2-e2623a607830",
+      "ulid": "01HK153X00AWK5968MHW0ZXW1N",
+      "cuid": "xlb4vn69kbqsfv7dqcnu478i",
+      "name": "Emilia Roberts Burns",
+      "email": "kenneth663@juno.com",
+      "bio": "et sit sint quis",
+      "score": 59.75000758108341,
+      "visits": 5,
+      "signup": "2021-05-11T01:31:54.076Z",
+      "anyDate": "2019-07-30T10:02:24.188Z",
+      "plan": "pro",
+      "tags": [
+        "b",
+        "d"
+      ],
+      "color": "blue",
+      "phones": []
+    },
+    {
+      "id": 4,
+      "uuid": "3c3abe0a-cda4-4c66-a4c2-adcfc53764b8",
+      "ulid": "01HK153X009W0REM96Q8VF5RHD",
+      "cuid": "k237lt0vtnt5rwe1n471ekxq",
+      "name": "Clifford Burns Morris",
+      "email": "dwight809@ig.com",
+      "bio": "nulla ipsum sint aliqua",
+      "score": 51.4438162255553,
+      "visits": 3,
+      "signup": "2022-05-11T05:52:14.801Z",
+      "anyDate": "2149-06-10T22:56:16.122Z",
+      "plan": "free",
+      "tags": [
+        "b",
+        "e"
+      ],
+      "color": "blue",
+      "phones": [
+        "994 162 723 98"
+      ]
+    },
+    {
+      "id": 5,
+      "uuid": "a7627e42-a881-437d-bf29-a38bf3c3eb41",
+      "ulid": "01HK153X00KR17VFMQ3V66GBZH",
+      "cuid": "iw6wp6wblciort0kgmo9qdv1",
+      "name": "Christopher Spencer Dunn Henderson",
+      "email": "abigail893@hetnet.com",
+      "bio": "deserunt deserunt mollit magna",
+      "score": 36.89847128816706,
+      "visits": 3,
+      "signup": "2022-06-02T00:41:09.129Z",
+      "anyDate": "2009-07-18T01:04:20.567Z",
+      "plan": "pro",
+      "tags": [
+        "c",
+        "e"
+      ],
+      "color": "red",
+      "phones": []
+    },
+    {
+      "id": 6,
+      "uuid": "b539fcae-e98c-4252-97e7-ff7896354b48",
+      "ulid": "01HK153X00P7J0RK3EXRHA0HFA",
+      "cuid": "lp87qkd94xxft470wrx6mf4o",
+      "name": "Dylan Waylon Ross Bowen",
+      "email": "zoey-@neuf.com",
+      "bio": null,
+      "score": 56.307603782283245,
+      "visits": 2,
+      "signup": "2020-04-23T01:57:40.140Z",
+      "anyDate": "2258-08-13T04:18:34.008Z",
+      "plan": "free",
+      "tags": [
+        "c",
+        "e"
+      ],
+      "color": "green",
+      "phones": [
+        "265 228 354 88",
+        "501 359 822 65",
+        "27 362 281 82"
+      ]
+    },
+    {
+      "id": 7,
+      "uuid": "5d945d86-0c9c-4cde-b644-64d374b2db87",
+      "ulid": "01HK153X00JG4WHZP42CN2AZYG",
+      "cuid": "dajzvze4g1eyy0s86rb1n7uv",
+      "name": "Jacqueline Peyton Bailey Allen",
+      "email": "sean-@comcast.com",
+      "bio": "aute non nisi nostrud",
+      "score": 29.86019551985072,
+      "visits": 4,
+      "signup": "2022-07-23T09:44:16.107Z",
+      "anyDate": "2291-02-21T18:06:39.828Z",
+      "plan": "free",
+      "tags": [
+        "a",
+        "d"
+      ],
+      "color": "red",
+      "phones": [
+        "228 369 983 06",
+        "502 193 984 46"
+      ]
+    },
+    {
+      "id": 8,
+      "uuid": "bf43ac59-14ab-43ba-947d-a63c7f0af6a8",
+      "ulid": "01HK153X00M80GD2HRTZKT1EHP",
+      "cuid": "z5kx9108p58tqt9pwbzm1nw7",
+      "name": "Raymond Glover Harvey",
+      "email": "dorothy.@aim.com",
+      "bio": "adipisicing aute deserunt adipisicing",
+      "score": 31.444565815708085,
+      "visits": 5,
+      "signup": "2021-10-03T13:27:23.313Z",
+      "anyDate": "1943-09-08T10:39:28.670Z",
+      "plan": "free",
+      "tags": [
+        "b",
+        "c"
+      ],
+      "color": "red",
+      "phones": [
+        "1-246 036 929 42"
+      ]
+    }
+  ],
+  "Post": [
+    {
+      "id": "g70tl3XmHPKJ160Cp_p8",
+      "author": 1,
+      "title": "consequat eiusmod reprehenderit",
+      "likes": 212
+    },
+    {
+      "id": "aEUPV9SrrWgr7Tq09aGJ",
+      "author": 8,
+      "title": "et sunt sint",
+      "likes": 239
+    },
+    {
+      "id": "yFdQIxzwPJ_AVYXG7OhG",
+      "author": 8,
+      "title": "non Lorem ipsum",
+      "likes": 45
+    },
+    {
+      "id": "HQRrHWBP_Q0TeDhO9mZa",
+      "author": 8,
+      "title": "anim non eiusmod",
+      "likes": 67
+    },
+    {
+      "id": "EtnQv2tFf2ozzBQFAS-H",
+      "author": 1,
+      "title": "voluptate velit fugiat",
+      "likes": 334
+    },
+    {
+      "id": "86-PTkmMdch5d5_hv0TK",
+      "author": 7,
+      "title": "dolor quis est",
+      "likes": 153
+    },
+    {
+      "id": "REEj9dl4Htgyh1B5vcin",
+      "author": 6,
+      "title": "ullamco laborum dolore",
+      "likes": 314
+    },
+    {
+      "id": "nYkZxzUPnXFPmk1KpI2e",
+      "author": 3,
+      "title": "ex non sunt",
+      "likes": 450
+    },
+    {
+      "id": "xLvAxyRhI-WONNJGV3Zd",
+      "author": 4,
+      "title": "sunt anim sint",
+      "likes": 116
+    },
+    {
+      "id": "rSUrqH6Fyl8zlhlwi7Hh",
+      "author": 2,
+      "title": "cupidatat deserunt commodo",
+      "likes": 424
+    },
+    {
+      "id": "nn2etAKrT_eps8xeT29w",
+      "author": 8,
+      "title": "voluptate adipisicing adipisicing",
+      "likes": 24
+    },
+    {
+      "id": "-kaWCCMcH7SpISuTATFp",
+      "author": 5,
+      "title": "officia proident pariatur",
+      "likes": 468
+    }
+  ]
+}

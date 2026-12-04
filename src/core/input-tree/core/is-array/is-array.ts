@@ -1,6 +1,7 @@
 import { WrongArrayDefinitionError } from "../../../../errors";
 import { DatatypeModule } from "../../../../modules/datatype";
 import { DatasetStore } from "../../../dataset-store/dataset-store";
+import { FieldCall } from "../../../random/field-call";
 import { DocumentTree } from "../../../result-tree/classes/document/document-tree";
 import {
   ArrayLimitObject,
@@ -15,6 +16,8 @@ interface ValueProps {
 interface FunctionProps {
   func: IsArrayFunction;
   route: string;
+  /** Runs `func` on the field's isArray stream */
+  fieldCall: FieldCall;
 }
 
 interface IntegerProps {
@@ -85,24 +88,31 @@ export class LimitsArray extends IsArray {
 export class FunctionArray extends IsArray {
   private readonly func: IsArrayFunction;
   private readonly route: string;
+  private readonly fieldCall: FieldCall;
 
   constructor(
     private readonly datatypeModule: DatatypeModule,
-    { func, route }: FunctionProps,
+    { func, route, fieldCall }: FunctionProps,
   ) {
     super();
 
     this.route = route;
     this.func = func;
+    this.fieldCall = fieldCall;
   }
 
   async execute({
     currentDocument,
     store,
   }: ValueProps): Promise<number | undefined> {
-    const result = await this.func({
-      currentFields: currentDocument.getDocumentObject(),
-      store: store,
+    const result = await this.fieldCall.execute({
+      call: (modules) => {
+        return this.func({
+          currentFields: currentDocument.getDocumentObject(),
+          store: store,
+          modules: modules,
+        });
+      },
     });
 
     let type: IsArray;

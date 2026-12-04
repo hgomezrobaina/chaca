@@ -1,6 +1,7 @@
 import { PickFieldDefinitionError } from "../../../../../errors";
 import { DatatypeModule } from "../../../../../modules/datatype";
 import { DatasetStore } from "../../../../dataset-store/dataset-store";
+import { FieldCall } from "../../../../random/field-call";
 import {
   PickCount,
   PickCountFunction,
@@ -13,6 +14,8 @@ interface Props {
   count: PickCount;
   route: string;
   options: Values;
+  /** Runs a count function on the field's value stream */
+  fieldCall: FieldCall;
 }
 
 interface LimitProps {
@@ -36,12 +39,13 @@ interface FunctionProps {
   func: PickCountFunction;
   route: string;
   options: Values;
+  fieldCall: FieldCall;
 }
 
 export abstract class Count {
   static create(
     datatypeModule: DatatypeModule,
-    { count, route, options }: Props,
+    { count, route, options, fieldCall }: Props,
   ): Count {
     let type: Count;
 
@@ -52,6 +56,7 @@ export abstract class Count {
         route: route,
         func: count,
         options: options,
+        fieldCall: fieldCall,
       });
     } else if (typeof count === "object" && count !== null) {
       type = new LimitCount(datatypeModule, {
@@ -104,22 +109,29 @@ export class FunctionCount extends Count {
   private readonly func: PickCountFunction;
   private readonly route: string;
   private readonly options: Values;
+  private readonly fieldCall: FieldCall;
 
   constructor(
     private readonly datatypeModule: DatatypeModule,
-    { func, route, options }: FunctionProps,
+    { func, route, options, fieldCall }: FunctionProps,
   ) {
     super();
 
     this.func = func;
     this.route = route;
     this.options = options;
+    this.fieldCall = fieldCall;
   }
 
   async limit({ currentDocument, store }: LimitProps): Promise<number> {
-    const result = await this.func({
-      currentFields: currentDocument.getDocumentObject(),
-      store: store,
+    const result = await this.fieldCall.execute({
+      call: (modules) => {
+        return this.func({
+          currentFields: currentDocument.getDocumentObject(),
+          store: store,
+          modules: modules,
+        });
+      },
     });
 
     let type: Count;

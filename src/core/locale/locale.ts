@@ -40,6 +40,8 @@ export interface DateLocale {
   months: string[];
   weekDays: string[];
   timeAgoUnits: Record<TimeUnits, string>;
+  /** Used when the amount is exactly 1; a locale without it keeps the plural form. */
+  timeAgoUnitsSingular?: Record<TimeUnits, string>;
   /** `{amount}` and `{unit}` are replaced; order is the locale's to decide. */
   timeAgoTemplate: string;
 }

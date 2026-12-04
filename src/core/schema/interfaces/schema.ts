@@ -1,5 +1,6 @@
 import { Schema } from "../schema";
 import { DatasetStore } from "../../dataset-store/dataset-store";
+import { ChacaModules } from "../../../modules";
 import {
   EnumField,
   KeyField,
@@ -70,6 +71,12 @@ export type IsArrayFunctionProps<C = any> = {
   currentFields: C;
   /** Store to interact with all dataset schemas */
   store: DatasetStore;
+  /**
+   * Modules drawing from the seed of the generation in course. Use them instead
+   * of the global `modules` after an `await`, where the global ones are no
+   * longer seeded.
+   */
+  modules: ChacaModules;
 };
 
 export type PossibleNullFunction = (
@@ -80,6 +87,12 @@ export type PossibleNullFunctionProps<C = any> = {
   currentFields: C;
   /** Store to interact with all dataset schemas */
   store: DatasetStore;
+  /**
+   * Modules drawing from the seed of the generation in course. Use them instead
+   * of the global `modules` after an `await`, where the global ones are no
+   * longer seeded.
+   */
+  modules: ChacaModules;
 };
 
 export type IsArrayConfig =

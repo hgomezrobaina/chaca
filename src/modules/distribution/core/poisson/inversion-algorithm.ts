@@ -22,9 +22,21 @@ export class PoissonInversionAlgorithm {
     let k = 0;
 
     while (u > cumulativeProbability) {
-      k += 1;
-      term *= lambda / k;
-      cumulativeProbability += term;
+      const next = k + 1;
+      const nextTerm = term * (lambda / next);
+      const nextCumulative = cumulativeProbability + nextTerm;
+
+      // The CDF no longer grows in floating point: the mass left in the tail is
+      // below what a double can add to it, so no later `k` can pass a `u` this
+      // close to 1. Without this check the loop never ends (lambda = 29 with
+      // u = 1 - 2^-53 stalls at 0.9999999999999998).
+      if (nextCumulative === cumulativeProbability) {
+        break;
+      }
+
+      k = next;
+      term = nextTerm;
+      cumulativeProbability = nextCumulative;
     }
 
     return k;

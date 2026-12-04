@@ -283,8 +283,6 @@ export class DatatypeModule {
     length: ilength,
     case: icase = "mixed",
   }: HexadecimalProps = {}): string {
-    const utils = new ChacaUtils();
-
     const numbers = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
     const characters = ["A", "B", "C", "D", "E", "F"];
 
@@ -297,7 +295,7 @@ export class DatatypeModule {
     let ret = "";
     for (let i = 1; i <= length; i++) {
       ret = ret.concat(
-        utils.oneOfArray([
+        this.utils.oneOfArray([
           ...numbers,
           ...characters.map((el) => {
             if (c === "lower") {
@@ -305,7 +303,10 @@ export class DatatypeModule {
             } else if (c === "upper") {
               return el;
             } else {
-              return utils.oneOfArray([el.toLowerCase(), el.toUpperCase()]);
+              return this.utils.oneOfArray([
+                el.toLowerCase(),
+                el.toUpperCase(),
+              ]);
             }
           }),
         ]),

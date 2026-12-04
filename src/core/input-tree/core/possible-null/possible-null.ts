@@ -4,6 +4,7 @@ import { DocumentTree } from "../../../result-tree/classes/document/document-tre
 import { SchemaCount } from "../../../schema-resolver/value-object/schema-count";
 import { PossibleNullFunction } from "../../../schema/interfaces/schema";
 import { ChacaUtils } from "../../../utils";
+import { FieldCall } from "../../../random/field-call";
 
 interface BooleanProps {
   value: boolean;
@@ -24,6 +25,8 @@ interface ProbabilityProps {
 interface FunctionNullProps {
   func: PossibleNullFunction;
   route: string;
+  /** Runs `func` on the field's possibleNull stream */
+  fieldCall: FieldCall;
 }
 
 export interface IsProps {
@@ -58,15 +61,17 @@ export class BooleanNull extends PossibleNull {
 export class FunctionNull extends PossibleNull {
   private readonly route: string;
   private readonly func: PossibleNullFunction;
+  private readonly fieldCall: FieldCall;
 
   constructor(
     private readonly utils: ChacaUtils,
-    { func, route }: FunctionNullProps,
+    { func, route, fieldCall }: FunctionNullProps,
   ) {
     super();
 
     this.func = func;
     this.route = route;
+    this.fieldCall = fieldCall;
   }
 
   can(): boolean {
@@ -74,9 +79,14 @@ export class FunctionNull extends PossibleNull {
   }
 
   async is({ currentDocument, store, index }: IsProps): Promise<boolean> {
-    const result = await this.func({
-      currentFields: currentDocument.getDocumentObject(),
-      store: store,
+    const result = await this.fieldCall.execute({
+      call: (modules) => {
+        return this.func({
+          currentFields: currentDocument.getDocumentObject(),
+          store: store,
+          modules: modules,
+        });
+      },
     });
 
     let type: PossibleNull;

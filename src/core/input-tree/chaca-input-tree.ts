@@ -25,11 +25,11 @@ import {
 import { SequentialFieldResolver } from "../resolvers/core/sequential/sequential-resolver";
 import { SchemaStore } from "../schema-store/schema-store";
 import { PickFieldResolver } from "../resolvers/core/pick/pick-resolver";
-import { ChacaUtils } from "../utils";
 import { PossibleNullMapper } from "./core/map/possible-null";
 import { NotNull } from "./core/possible-null/possible-null";
 import { IsArrayMapper } from "./core/map/is-array";
-import { DatatypeModule } from "../../modules/datatype";
+import { SubStreams } from "../random/sub-streams";
+import { SubStreamPurpose } from "../random/sub-stream-purpose";
 import { NotArray } from "./core/is-array/is-array";
 import { Count } from "./core/pick/value-object/count";
 import { Values } from "./core/pick/value-object/values";
@@ -68,19 +68,12 @@ export class ChacaInputTree {
   // ref nodes
   private refToResolve: RefValueNode[];
 
-  private readonly nullMapper: PossibleNullMapper;
-  private readonly arrayMapper: IsArrayMapper;
-
   private readonly resolverValidator: ResolverValidator;
 
   constructor(
-    private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
+    private readonly streams: SubStreams,
     { name, schemaToResolve, schemasStore, count }: Props,
   ) {
-    this.nullMapper = new PossibleNullMapper(this.utils);
-    this.arrayMapper = new IsArrayMapper(this.datatypeModule);
-
     this.resolverValidator = new ResolverValidator();
 
     this.schemasStore = schemasStore;
@@ -123,13 +116,34 @@ export class ChacaInputTree {
       config: object,
     });
 
-    const possibleNull = this.nullMapper.execute({
+    const nullMapper = new PossibleNullMapper(
+      this.streams.utilsFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.PossibleNull,
+      }),
+      this.streams.callFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.PossibleNull,
+      }),
+    );
+    const arrayMapper = new IsArrayMapper(
+      this.streams.datatypeFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.IsArray,
+      }),
+      this.streams.callFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.IsArray,
+      }),
+    );
+
+    const possibleNull = nullMapper.execute({
       route: actualRoute.string(),
       value: object.possibleNull,
       countDocs: this.count,
     });
 
-    const isArray = this.arrayMapper.execute({
+    const isArray = arrayMapper.execute({
       route: actualRoute.string(),
       value: object.isArray,
     });
@@ -140,6 +154,10 @@ export class ChacaInputTree {
         isArray,
         possibleNull,
         object.type.fun,
+        this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Value,
+        }),
       );
     } else if (object.type instanceof PickFieldResolver) {
       const values = new Values({
@@ -147,14 +165,23 @@ export class ChacaInputTree {
         values: object.type.values.values,
       });
 
-      const count = Count.create(this.datatypeModule, {
+      const valueDatatype = this.streams.datatypeFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.Value,
+      });
+
+      const count = Count.create(valueDatatype, {
         count: object.type.values.count,
         options: values,
         route: actualRoute.string(),
+        fieldCall: this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Value,
+        }),
       });
 
       returnNode = new PickValueNode(
-        this.datatypeModule,
+        valueDatatype,
         actualRoute,
         isArray,
         possibleNull,
@@ -162,10 +189,22 @@ export class ChacaInputTree {
         values,
       );
     } else if (object.type instanceof ProbabilityFieldResolver) {
-      const options = new ChancesArray(this.utils, {
-        options: object.type.values,
-        route: actualRoute.string(),
+      const valueUtils = this.streams.utilsFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.Value,
       });
+
+      const options = new ChancesArray(
+        valueUtils,
+        this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Value,
+        }),
+        {
+          options: object.type.values,
+          route: actualRoute.string(),
+        },
+      );
 
       returnNode = new ProbabilityValueNode(
         actualRoute,
@@ -174,8 +213,13 @@ export class ChacaInputTree {
         options,
       );
     } else if (object.type instanceof EnumFieldResolver) {
+      const valueUtils = this.streams.utilsFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.Value,
+      });
+
       returnNode = new EnumValueNode(
-        this.utils,
+        valueUtils,
         actualRoute,
         isArray,
         possibleNull,
@@ -192,8 +236,17 @@ export class ChacaInputTree {
 
       returnNode = node;
     } else if (object.type instanceof RefFieldResolver) {
+      const refUtils = this.streams.utilsFor({
+        route: actualRoute,
+        purpose: SubStreamPurpose.Ref,
+      });
+
       const newRefNode = new RefValueNode(
-        this.utils,
+        refUtils,
+        this.streams.callFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Ref,
+        }),
         actualRoute,
         isArray,
         possibleNull,
@@ -255,12 +308,25 @@ export class ChacaInputTree {
           new NotArray(),
           new NotNull(),
           object.type.type.fun,
+          this.streams.callFor({
+            route: actualRoute,
+            purpose: SubStreamPurpose.Value,
+          }),
         );
 
         returnNode = new KeyValueNode(actualRoute, customNode);
       } else {
+        const refUtils = this.streams.utilsFor({
+          route: actualRoute,
+          purpose: SubStreamPurpose.Ref,
+        });
+
         const refValueNode = new RefValueNode(
-          this.utils,
+          refUtils,
+          this.streams.callFor({
+            route: actualRoute,
+            purpose: SubStreamPurpose.Ref,
+          }),
           actualRoute,
           new NotArray(),
           new NotNull(),

@@ -51,7 +51,7 @@ export class ChacaModules {
   constructor(utils: ChacaUtils) {
     this.datatype = new DatatypeModule(utils);
     this.address = new AddressModule(utils, this.datatype, this.locales);
-    this.id = new IdModule(this.datatype);
+    this.id = new IdModule(this.datatype, utils);
     this.color = new ColorModule(utils, this.datatype, this.locales);
     this.person = new PersonModule(utils, this.datatype, this.locales);
     this.word = new WordModule(utils, this.locales);
@@ -63,7 +63,7 @@ export class ChacaModules {
     );
     this.science = new ScienceModule(utils, this.locales);
     this.vehicle = new VehicleModule(utils, this.locales);
-    this.lorem = new LoremModule(this.datatype, this.locales);
+    this.lorem = new LoremModule(this.datatype, this.locales, utils);
     this.phone = new PhoneModule(utils, this.datatype);
     this.system = new SystemModule(utils, this.datatype, this.word);
     this.image = new ImageModule(this.datatype, this.word);
@@ -71,6 +71,21 @@ export class ChacaModules {
     this.animal = new AnimalModule(utils, this.locales);
     this.date = new DateModule(this.datatype, utils, this.locales);
     this.distribution = new DistributionModule(utils);
+  }
+
+  /**
+   * A new `ChacaModules` that draws from `utils` instead of this instance's
+   * source, with a snapshot of the locales registered here at this moment.
+   * Locales registered on either instance afterwards do not reach the other.
+   */
+  fork(utils: ChacaUtils): ChacaModules {
+    const forked = new ChacaModules(utils);
+
+    for (const locale of this.registry.registered()) {
+      forked.registerLocale(locale);
+    }
+
+    return forked;
   }
 
   /**

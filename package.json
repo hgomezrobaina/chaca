@@ -1,6 +1,6 @@
 {
   "name": "chaca",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Create and export mock data with your rules",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -115,6 +115,7 @@
     "@eslint/js": "^9.39.5",
     "@faker-js/faker": "^10.6.0",
     "@ngneat/falso": "^8.0.2",
+    "@paralleldrive/cuid2": "^2.3.1",
     "@types/chance": "^1.1.8",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.1.1",
@@ -141,17 +142,18 @@
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.64.0",
+    "ulid": "^2.4.0",
     "vitest": "^4.1.10"
   },
   "dependencies": {
-    "@paralleldrive/cuid2": "^2.2.2",
+    "@noble/hashes": "^1.8.0",
     "adm-zip": "^0.6.0",
     "change-case-all": "^2.1.0",
     "js-yaml": "^4.1.0",
     "json-2-csv": "^5.5.6",
     "lorem-ipsum": "^2.0.8",
     "nanoid": "^3.3.16",
-    "ulid": "^2.3.0",
+    "pure-rand": "^8.4.2",
     "uuid": "^14.0.1",
     "yargs": "^17.7.2"
   },

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ChacaModules, ChacaUtils, Language } from "../../src";
 import { es } from "../../src/locales/es";
 
@@ -82,8 +82,23 @@ describe("Spanish registered", () => {
       modules.date.weekDay({ language: Language.Spanish }),
     );
     expect(modules.date.timeAgo({ language: Language.Spanish })).toMatch(
-      /^hace \d+ (años|segundos|minutos|días|horas|meses)$/,
+      /^hace \d+ (años|año|segundos|segundo|minutos|minuto|días|día|horas|hora|meses|mes)$/,
     );
+  });
+
+  it("timeAgo uses the singular unit for an amount of 1", () => {
+    const int = vi.spyOn(modules.datatype, "int").mockReturnValue(1);
+
+    try {
+      expect(
+        modules.date.timeAgo({ unit: "days", language: Language.Spanish }),
+      ).toBe("hace 1 día");
+      expect(
+        modules.date.timeAgo({ unit: "hours", language: Language.Spanish }),
+      ).toBe("hace 1 hora");
+    } finally {
+      int.mockRestore();
+    }
   });
 
   it("address methods return a Spanish value when asked for Language.Spanish", () => {

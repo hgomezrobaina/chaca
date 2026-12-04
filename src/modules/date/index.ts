@@ -41,6 +41,11 @@ export type DateBetweenProps = {
   to?: ArgDate;
 };
 
+interface BoundProps {
+  name: string;
+  value: ArgDate;
+}
+
 export class DateModule {
   constructor(
     private readonly datatypeModule: DatatypeModule,
@@ -247,7 +252,9 @@ export class DateModule {
     const month = this.datatypeModule.int({ min: 0, max: 11 });
     const day = this.datatypeModule.int({ min: 1, max: 30 });
 
-    return new Date(year, month, day);
+    // In UTC: a local-time date would give a different instant on each time
+    // zone, so the same seed would not give the same value everywhere.
+    return new Date(Date.UTC(year, month, day));
   }
 
   /**
@@ -265,24 +272,22 @@ export class DateModule {
     let from: Date;
     let to: Date;
 
-    if (ifrom instanceof Date && ito instanceof Date) {
-      if (ifrom.getTime() > ito.getTime()) {
+    if (ifrom !== undefined && ito !== undefined) {
+      from = this.boundToDate({ name: "from", value: ifrom });
+      to = this.boundToDate({ name: "to", value: ito });
+
+      if (from.getTime() > to.getTime()) {
         throw new ChacaError(`The to Date must be greater than from Date.`);
-      } else {
-        from = ifrom;
-        to = ito;
       }
+    } else if (ifrom !== undefined) {
+      from = this.boundToDate({ name: "from", value: ifrom });
+      to = this.future({ refDate: from });
+    } else if (ito !== undefined) {
+      to = this.boundToDate({ name: "to", value: ito });
+      from = this.past({ refDate: to });
     } else {
-      if (ifrom instanceof Date && !(ito instanceof Date)) {
-        from = this.argToDate(ifrom);
-        to = this.future({ refDate: from });
-      } else if (!(ifrom instanceof Date) && ito instanceof Date) {
-        to = ito;
-        from = this.past({ refDate: to });
-      } else {
-        from = this.randomDate();
-        to = this.future({ refDate: from });
-      }
+      from = this.randomDate();
+      to = this.future({ refDate: from });
     }
 
     const fromMs = from.getTime();
@@ -323,9 +328,14 @@ export class DateModule {
       select: (locale) => locale.date,
     });
 
+    const unitNames =
+      amount === 1 && dateLocale.timeAgoUnitsSingular
+        ? dateLocale.timeAgoUnitsSingular
+        : dateLocale.timeAgoUnits;
+
     return dateLocale.timeAgoTemplate
       .replace("{amount}", `${amount}`)
-      .replace("{unit}", dateLocale.timeAgoUnits[unit] ?? unit);
+      .replace("{unit}", unitNames[unit] ?? unit);
   }
 
   private timeAgoRange(unit: TimeUnits): { min: number; max: number } {
@@ -362,6 +372,19 @@ export class DateModule {
       from: new Date(time - 1000 * 60 * 60 * 24 * 365),
       to: new Date(time + 1000 * 60 * 60 * 24 * 365),
     });
+  }
+
+  /** A bound of `between`, as a `Date` or as text, that must be a valid date. */
+  private boundToDate({ name, value }: BoundProps): Date {
+    const date = this.argToDate(value);
+
+    if (Number.isNaN(date.getTime())) {
+      throw new ChacaError(
+        `The '${name}' Date of between is not a valid date.`,
+      );
+    }
+
+    return date;
   }
 
   private argToDate(date: ArgDate | undefined): Date {

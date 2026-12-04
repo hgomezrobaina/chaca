@@ -1,4 +1,5 @@
 import { DatasetStore } from "../../../dataset-store/dataset-store";
+import { ChacaModules } from "../../../../modules";
 import { NullOnEmpty } from "./value-object/null-empty";
 import { InputRefField } from "./value-object/ref-field";
 import { Unique } from "./value-object/unique";
@@ -23,6 +24,12 @@ export type RefFieldWhereProps<C = any, R = any> = {
   refFields: R;
   /** Store to interact with all schemas */
   store: DatasetStore;
+  /**
+   * Modules drawing from the seed of the generation in course. Use them instead
+   * of the global `modules` after an `await`, where the global ones are no
+   * longer seeded.
+   */
+  modules: ChacaModules;
 };
 
 export type RefFieldConfig = {

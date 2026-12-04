@@ -44,6 +44,7 @@ export const yaml: CommandModule<{}, Props> = {
       indent,
       sortKeys,
       lineWidth,
+      seed,
     } = argv;
 
     await run({
@@ -59,6 +60,7 @@ export const yaml: CommandModule<{}, Props> = {
       },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };

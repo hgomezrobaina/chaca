@@ -1,3 +1,4 @@
+import { RandomBinding } from "../random/random-binding";
 import {
   ChacaError,
   CyclicAccessDataError,
@@ -11,7 +12,7 @@ import { ChacaResultTree } from "../result-tree/chaca-result-tree";
 import { SchemaStore } from "../schema-store/schema-store";
 import { GetStoreValueConfig } from "../schema-store/interfaces/schema-store";
 import { SearchedRefValue } from "../input-tree/core/ref/interfaces/ref";
-import { DatatypeModule } from "../../modules/datatype";
+import { ChacaModules } from "../../modules";
 import { SubFieldsCreator } from "./core/sub-fields-creator";
 import { NodeRoute } from "../input-tree/core/node/value-object/route";
 import { SolutionCreator } from "./core/solution-creator";
@@ -24,6 +25,7 @@ import { SchemaName } from "./value-object/schema-name";
 import { SchemaCountExecutor } from "./value-object/schema-count-executor";
 import { DatasetStore } from "../dataset-store/dataset-store";
 import { SchemaCount } from "./value-object/schema-count";
+import { SubStreams } from "../random/sub-streams";
 
 interface GetRefValueProps {
   caller: NodeRoute;
@@ -37,6 +39,9 @@ interface Props {
   count: SchemaCount;
   schemaIndex: number;
   consoleVerbose: boolean;
+  seed: number | null;
+  /** Name that keys the seeded sub-streams; it can differ from `name` (see `ExportResolver.single`) */
+  streamName: string;
 }
 
 export class SchemaResolver<K = any> {
@@ -55,6 +60,8 @@ export class SchemaResolver<K = any> {
   private count: SchemaCount;
   private input: SchemaToResolve;
 
+  private readonly streams: SubStreams;
+
   private isBuilding = false;
   private finishBuilding = false;
 
@@ -64,9 +71,23 @@ export class SchemaResolver<K = any> {
 
   constructor(
     private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
-    { consoleVerbose, count, countExecutor, schemaIndex, name, input }: Props,
+    private readonly binding: RandomBinding,
+    private readonly modules: ChacaModules,
+    {
+      consoleVerbose,
+      count,
+      countExecutor,
+      schemaIndex,
+      name,
+      input,
+      seed,
+      streamName,
+    }: Props,
   ) {
+    this.streams = new SubStreams(this.utils, this.binding, this.modules, {
+      seed: seed,
+      schema: streamName,
+    });
     this.index = schemaIndex;
     this.name = new SchemaName(name, this.index).value();
     this.schemasStore = new SchemaStore([]);
@@ -140,7 +161,7 @@ export class SchemaResolver<K = any> {
 
   buildInputTree(): void {
     if (this.inputTree === null) {
-      this.inputTree = new ChacaInputTree(this.utils, this.datatypeModule, {
+      this.inputTree = new ChacaInputTree(this.streams, {
         name: this.name,
         schemaToResolve: this.input,
         schemasStore: this.schemasStore,

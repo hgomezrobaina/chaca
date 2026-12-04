@@ -80,6 +80,8 @@ export class DistributionModule {
   /**
    * Returns a number from a normal (Gaussian) distribution.
    *
+   * Uses rejection sampling over xoroshiro128+ (period 2^128 − 1, https://prng.di.unimi.it/, 2026-12-04); the loop is capped and throws a `ChacaError` if it never accepts.
+   *
    * @param args.mean Mean of the distribution. Defaults to `0`
    * @param args.standardDeviation Standard deviation of the distribution. Must be greater than `0`. Defaults to `1`
    *
@@ -102,6 +104,8 @@ export class DistributionModule {
    * Returns a number from a log-normal distribution: `exp(X)`, where `X` is
    * normal. `mean` and `standardDeviation` are the parameters of that
    * underlying normal distribution of `ln(result)`, not of the result itself.
+   *
+   * Uses rejection sampling over xoroshiro128+ (period 2^128 − 1, https://prng.di.unimi.it/, 2026-12-04); the loop is capped and throws a `ChacaError` if it never accepts.
    *
    * @param args.mean Mean of the underlying normal distribution of the logarithm. Defaults to `0`
    * @param args.standardDeviation Standard deviation of the underlying normal distribution of the logarithm. Must be greater than `0`. Defaults to `1`
@@ -166,6 +170,8 @@ export class DistributionModule {
    * Returns an integer from a Poisson distribution: the number of events in a
    * fixed interval, given their average rate.
    *
+   * Uses rejection sampling over xoroshiro128+ (period 2^128 − 1, https://prng.di.unimi.it/, 2026-12-04); the loop is capped and throws a `ChacaError` if it never accepts.
+   *
    * @param args.lambda Average number of events (`λ`). Must be greater than `0`. Defaults to `1`
    *
    * @example
@@ -208,6 +214,8 @@ export class DistributionModule {
   /**
    * Returns an integer from a binomial distribution: the number of successes
    * in a fixed number of independent trials.
+   *
+   * Uses rejection sampling over xoroshiro128+ (period 2^128 − 1, https://prng.di.unimi.it/, 2026-12-04); the loop is capped and throws a `ChacaError` if it never accepts.
    *
    * @param args.trials Number of trials. Must be a non-negative integer. Defaults to `1`
    * @param args.probability Success probability of each trial. Must be between `0` and `1`. Defaults to `0.5`

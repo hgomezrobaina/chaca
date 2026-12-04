@@ -32,6 +32,7 @@ export const js: CommandModule<{}, Props> = {
       zip,
       indent,
       skipInvalid,
+      seed,
     } = argv;
 
     await run({
@@ -46,6 +47,7 @@ export const js: CommandModule<{}, Props> = {
       },
       output: output,
       route: config,
+      seed: seed,
     });
   },
 };

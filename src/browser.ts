@@ -1,5 +1,5 @@
 import { Chaca } from "./Chaca";
-import { modules, utils } from "./core-singletons";
+import { modules, randomBinding, utils } from "./core-singletons";
 import { UnavailableFileWriter } from "./core/export/writers/unavailable/unavailable-file-writer";
 
 export * from "./exports";
@@ -12,7 +12,8 @@ export { modules } from "./core-singletons";
  * (which writes to the filesystem) throws a descriptive error.
  */
 export const chaca = new Chaca(
-  modules.datatype,
+  modules,
   utils,
+  randomBinding,
   new UnavailableFileWriter(),
 );

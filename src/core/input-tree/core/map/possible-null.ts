@@ -2,6 +2,7 @@ import { WrongPossibleNullDefinitionError } from "../../../../errors";
 import { FieldPossibleNull } from "../../../schema-resolver/value-object/possible-null";
 import { SchemaCount } from "../../../schema-resolver/value-object/schema-count";
 import { ChacaUtils } from "../../../utils";
+import { FieldCall } from "../../../random/field-call";
 import {
   AbsoluteNullCount,
   BooleanNull,
@@ -18,7 +19,10 @@ interface Props {
 }
 
 export class PossibleNullMapper {
-  constructor(private readonly utils: ChacaUtils) {}
+  constructor(
+    private readonly utils: ChacaUtils,
+    private readonly fieldCall: FieldCall,
+  ) {}
 
   execute({ value: ivalue, countDocs, route }: Props): PossibleNull {
     if (!ivalue.isValid()) {
@@ -47,7 +51,11 @@ export class PossibleNullMapper {
     } else if (typeof value === "boolean") {
       result = new BooleanNull({ value: value, route: route });
     } else if (typeof value === "function") {
-      result = new FunctionNull(this.utils, { route: route, func: value });
+      result = new FunctionNull(this.utils, {
+        route: route,
+        func: value,
+        fieldCall: this.fieldCall,
+      });
     } else if (typeof value === "undefined") {
       result = new NotNull();
     } else {

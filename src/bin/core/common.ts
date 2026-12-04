@@ -1,4 +1,5 @@
 import { Options } from "yargs";
+import { SeedValidator } from "../../core/random/seed-validator";
 
 export interface CommonProps {
   count: number;
@@ -6,6 +7,7 @@ export interface CommonProps {
   output: string;
   config: string;
   zip: boolean;
+  seed: number | undefined;
 }
 
 const config: Options = {
@@ -39,10 +41,30 @@ const zip: Options = {
   describe: "The generated files are stored in a zip file. Default `false`",
 };
 
+const seed: Options = {
+  alias: "s",
+  describe:
+    "Integer that makes the generated data reproducible: the same seed gives the same files. Default `none` (random)",
+  type: "number",
+  // `--seed` without a value is an error, not a silent run without seed
+  requiresArg: true,
+  // yargs reports a coercion error as a plain message, without a stack trace
+  coerce: (seed: number | undefined): number | undefined => {
+    if (seed !== undefined) {
+      const validator = new SeedValidator();
+
+      validator.execute({ seed: seed });
+    }
+
+    return seed;
+  },
+};
+
 export const common = {
   config: config,
   count: count,
   filename: filename,
   output: output,
   zip: zip,
+  seed: seed,
 };

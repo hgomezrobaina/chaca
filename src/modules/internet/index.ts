@@ -354,21 +354,19 @@ export class InternetModule {
    * @returns string
    */
   emoji({ emoji: iemoji }: EmojiProps = {}): string {
-    const utils = new ChacaUtils();
-
     const emoji = iemoji ? iemoji : undefined;
 
     if (emoji) {
       const selEmoji = EMOJIS[emoji];
       if (selEmoji) {
-        return utils.oneOfArray(selEmoji);
+        return this.utils.oneOfArray(selEmoji);
       } else {
         let retEmojis: string[] = [];
         for (const val of Object.values(EMOJIS)) {
           retEmojis = [...retEmojis, ...val];
         }
 
-        return utils.oneOfArray(retEmojis);
+        return this.utils.oneOfArray(retEmojis);
       }
     } else {
       let retEmojis: string[] = [];
@@ -376,7 +374,7 @@ export class InternetModule {
         retEmojis = [...retEmojis, ...val];
       }
 
-      return utils.oneOfArray(retEmojis);
+      return this.utils.oneOfArray(retEmojis);
     }
   }
 

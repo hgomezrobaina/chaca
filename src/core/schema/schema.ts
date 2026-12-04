@@ -7,7 +7,8 @@ import {
 } from "../export/interfaces/export";
 import { SchemaResolver } from "../schema-resolver/schema-resolver";
 import { ChacaUtils } from "../utils";
-import { DatatypeModule } from "../../modules/datatype";
+import { RandomBinding } from "../random/random-binding";
+import { ChacaModules } from "../../modules";
 import { GeneratorFilter } from "../export/resolvers/generator-filter/generator-filter";
 import { DumpResolver } from "../export/resolvers/dump/dump";
 import { DumpFile } from "../export/generators/generator/generator";
@@ -16,13 +17,26 @@ import { UnavailableFileWriter } from "../export/writers/unavailable/unavailable
 import { DEFAULT_SCHEMA_NAME } from "./core/default-name";
 import { SchemaCountExecutor } from "../schema-resolver/value-object/schema-count-executor";
 import { SchemaCount } from "../schema-resolver/value-object/schema-count";
+import { SeedResolver } from "../random/seed-resolver";
+import { GenerateConfig } from "../random/interfaces/seed";
+
+interface ResolveSeedProps {
+  seed: number | undefined;
+}
+
+interface GenerateProps {
+  count: number;
+  seed: number | undefined;
+}
 
 export class Schema<K = any> implements CliExportable {
   constructor(
     readonly input: SchemaInput,
     private readonly utils: ChacaUtils,
-    private readonly datatypeModule: DatatypeModule,
+    private readonly binding: RandomBinding,
+    private readonly modules: ChacaModules,
     private readonly fileWriter: FileWriter = new UnavailableFileWriter(),
+    private readonly seed: number | null = null,
   ) {}
 
   /**
@@ -31,17 +45,19 @@ export class Schema<K = any> implements CliExportable {
    * @param documents number of documents that you want to create
    * @param props.filename name for the file
    * @param props.format file extension (`'java'` | `'csv'` | `'typescript'` | `'json'` | `'javascript'` | `'yaml'` | `'postgresql'` | `'sqlite'` | `'mysql'` | `'python'`)
+   * @param props.seed integer that makes the generated data reproducible
    */
   async transform(documents: number, props: DumpConfig): Promise<DumpFile[]> {
     const filter = new GeneratorFilter(this.utils);
     const resolver = new DumpResolver(
       this.utils,
-      this.datatypeModule,
+      this.binding,
+      this.modules,
       filter,
       props,
     );
 
-    const data = await this.array(documents);
+    const data = await this.generate({ count: documents, seed: props.seed });
 
     return resolver.data(data);
   }
@@ -52,6 +68,7 @@ export class Schema<K = any> implements CliExportable {
    * @param config.filename file name
    * @param config.location location of the file
    * @param config.format file extension (`'java'` | `'csv'` | `'typescript'` | `'json'` | `'javascript'` | `'yaml'` | `'postgresql'` | `'sqlite'` | `'mysql'` | `'python'`)
+   * @param config.seed integer that makes the generated data reproducible
    *
    * @returns Promise<string[]>
    */
@@ -59,15 +76,18 @@ export class Schema<K = any> implements CliExportable {
     const filter = new GeneratorFilter(this.utils);
     const resolver = new ExportResolver(
       this.utils,
-      this.datatypeModule,
+      this.binding,
+      this.modules,
       filter,
       this.fileWriter,
-      config,
+      { ...config, seed: this.resolveSeed({ seed: config.seed }) ?? undefined },
     );
 
-    const routes = await resolver.relational([
-      { name: config.filename, documents: documents, schema: this },
-    ]);
+    const routes = await resolver.single({
+      name: config.filename,
+      documents: documents,
+      schema: this,
+    });
 
     return routes;
   }
@@ -82,9 +102,17 @@ export class Schema<K = any> implements CliExportable {
 
   /**
    * Generate a schema document
+   *
+   * @param config.seed integer that makes the result reproducible: the same seed and schema give the same document
+   *
+   * @example
+   * await schema.object() // a different document every time
+   * await schema.object({ seed: 42 }) // always the same document
+   *
+   * @returns Promise<K>
    */
-  async object(): Promise<K> {
-    const result = await this.array(1);
+  async object(config?: GenerateConfig): Promise<K> {
+    const result = await this.array(1, config);
 
     return result[0];
   }
@@ -92,13 +120,28 @@ export class Schema<K = any> implements CliExportable {
   /**
    * Generate an array of schema documents
    * @param countDocuments number of documents that you want to create
+   * @param config.seed integer that makes the result reproducible: the same seed, schema and count give the same documents
+   *
+   * @example
+   * await schema.array(10) // different documents every time
+   * await schema.array(10, { seed: 42 }) // always the same 10 documents
+   *
+   * @returns Promise<K[]>
    */
-  array(countDocuments: number): Promise<K[]> {
+  array(countDocuments: number, config?: GenerateConfig): Promise<K[]> {
+    return this.generate({ count: countDocuments, seed: config?.seed });
+  }
+
+  private generate({
+    count: countDocuments,
+    seed,
+  }: GenerateProps): Promise<K[]> {
     const name = DEFAULT_SCHEMA_NAME;
 
     const schemaToResolve = new SchemaResolver<K>(
       this.utils,
-      this.datatypeModule,
+      this.binding,
+      this.modules,
       {
         name: name,
         input: this.input,
@@ -113,9 +156,17 @@ export class Schema<K = any> implements CliExportable {
         }),
         schemaIndex: 0,
         consoleVerbose: false,
+        seed: this.resolveSeed({ seed: seed }),
+        streamName: name,
       },
     );
 
     return schemaToResolve.resolve();
+  }
+
+  private resolveSeed({ seed }: ResolveSeedProps): number | null {
+    const seedResolver = new SeedResolver();
+
+    return seedResolver.execute({ seed: seed, fallback: this.seed });
   }
 }

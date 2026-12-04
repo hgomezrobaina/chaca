@@ -3,6 +3,7 @@ import { DatasetStore } from "../../../../dataset-store/dataset-store";
 import { ProbabilityOption } from "../../../../fields/core/probability/probability-field";
 import { DocumentTree } from "../../../../result-tree/classes/document/document-tree";
 import { ChacaUtils } from "../../../../utils";
+import { FieldCall } from "../../../../random/field-call";
 import { Chance } from "./chance";
 import { ChanceValue } from "./chance-value";
 
@@ -32,6 +33,7 @@ export class ChancesArray {
 
   constructor(
     private readonly utils: ChacaUtils,
+    fieldCall: FieldCall,
     { options, route }: Props,
   ) {
     this.route = route;
@@ -39,7 +41,11 @@ export class ChancesArray {
     if (options.length > 0) {
       for (const option of options) {
         if (typeof option === "object" && option !== null) {
-          const chance = Chance.create({ route: route, value: option.chance });
+          const chance = Chance.create({
+            route: route,
+            value: option.chance,
+            fieldCall: fieldCall,
+          });
 
           const value = new ChanceValue(option.value);
 

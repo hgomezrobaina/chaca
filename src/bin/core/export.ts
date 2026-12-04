@@ -11,9 +11,17 @@ interface Props {
   count: number;
   route: string;
   format: ExportFormat;
+  seed: number | undefined;
 }
 
-export async function run({ route, count, filename, output, format }: Props) {
+export async function run({
+  route,
+  count,
+  filename,
+  output,
+  format,
+  seed,
+}: Props) {
   if (!fs.existsSync(route)) {
     throw Error(`The config file '${route}' not exist's`);
   } else {
@@ -37,6 +45,7 @@ export async function run({ route, count, filename, output, format }: Props) {
       format: format,
       location: output,
       verbose: true,
+      seed: seed,
     });
   }
 }

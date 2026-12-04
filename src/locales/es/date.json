@@ -30,5 +30,13 @@
     "hours": "horas",
     "months": "meses"
   },
+  "timeAgoUnitsSingular": {
+    "years": "año",
+    "seconds": "segundo",
+    "minutes": "minuto",
+    "days": "día",
+    "hours": "hora",
+    "months": "mes"
+  },
   "timeAgoTemplate": "hace {amount} {unit}"
 }

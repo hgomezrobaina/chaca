@@ -8,6 +8,26 @@ import { PoissonInversionAlgorithm } from "../../../src/modules/distribution/cor
 import { PoissonPtrdAlgorithm } from "../../../src/modules/distribution/core/poisson/ptrd-algorithm";
 import { PoissonValidator } from "../../../src/modules/distribution/core/poisson/validator";
 
+interface PlainInversionProps {
+  lambda: number;
+  u: number;
+}
+
+/** The inversion walk without the saturation check: the reference where it ends. */
+function plainInversion({ lambda, u }: PlainInversionProps): number {
+  let cumulative = Math.exp(-lambda);
+  let term = cumulative;
+  let k = 0;
+
+  while (u > cumulative) {
+    k += 1;
+    term *= lambda / k;
+    cumulative += term;
+  }
+
+  return k;
+}
+
 describe("distribution.poisson", () => {
   describe("inversion algorithm", () => {
     it("source = 0.5, lambda = 2. should return exactly 2", () => {
@@ -20,6 +40,32 @@ describe("distribution.poisson", () => {
       const algorithm = new PoissonInversionAlgorithm({ next: () => 0 });
 
       expect(algorithm.execute({ lambda: 5 })).toBe(0);
+    });
+
+    it("source = 1 - 2^-53, lambda = 29. ends where the CDF stops growing instead of looping forever", () => {
+      // P-22: the cumulative sum stalls at 0.9999999999999998, below this u.
+      const algorithm = new PoissonInversionAlgorithm({
+        next: () => 1 - 2 ** -53,
+      });
+
+      const value = algorithm.execute({ lambda: 29 });
+
+      expect(value).toBe(83);
+    });
+
+    it("gives the same value as the plain cumulative walk wherever that walk ends", () => {
+      const lambdas = [0.3, 1, 4.5, 12, 29.9];
+      const us = [0, 0.1, 0.37, 0.5, 0.82, 0.99, 0.999999, 1 - 2 ** -40];
+
+      for (const lambda of lambdas) {
+        for (const u of us) {
+          const algorithm = new PoissonInversionAlgorithm({ next: () => u });
+
+          const value = algorithm.execute({ lambda });
+
+          expect(value).toBe(plainInversion({ lambda, u }));
+        }
+      }
     });
   });
 

@@ -141,6 +141,11 @@ export {
 export { Schema, DatasetStore, Chaca, ChacaUtils, ChacaModules, Language };
 
 export type {
+  GenerateConfig,
+  SeededConfig,
+} from "./core/random/interfaces/seed";
+
+export type {
   CustomField,
   SchemaInput,
   ExportFormat,
