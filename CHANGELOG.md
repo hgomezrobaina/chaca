@@ -108,6 +108,44 @@
 
 - **`LangugeProps` was renamed to `LanguageProps`** (the misspelling was in the public type export).
 
+# chaca@2.4.0
+
+## Features
+
+### Statistical distributions: `modules.distribution`
+
+- **A new module with 8 distributions**, for values that should not be uniform: order totals with a long tail, a count of events, the number of tries until a success.
+
+  | Method        | Returns                                              | Parameters (defaults)                        |
+  | ------------- | ---------------------------------------------------- | -------------------------------------------- |
+  | `uniform`     | a number in `[min, max)`                             | `min = 0`, `max = 1`                         |
+  | `normal`      | a number from a normal (Gaussian) distribution       | `mean = 0`, `standardDeviation = 1`          |
+  | `logNormal`   | `exp(X)`, with `X` normal                            | `mean = 0`, `standardDeviation = 1` (of `X`) |
+  | `exponential` | a positive number                                    | `rate = 1`                                   |
+  | `pareto`      | a number from `scale` up, with a heavy tail          | `scale = 1`, `shape = 1`                     |
+  | `poisson`     | an integer from 0 up: events in an interval          | `lambda = 1`                                 |
+  | `geometric`   | an integer from 1 up: trials until the first success | `probability = 0.5`                          |
+  | `binomial`    | an integer from 0 to `trials`: successes             | `trials = 1`, `probability = 0.5`            |
+
+  ```ts
+  const order = chaca.schema({
+    total: () =>
+      modules.distribution.logNormal({ mean: 3, standardDeviation: 0.5 }),
+    items: () => modules.distribution.poisson({ lambda: 3 }),
+    deliveryDays: () => modules.distribution.geometric({ probability: 0.4 }),
+  });
+  ```
+
+  A parameter out of range throws a `ChacaError` that names it (`lambda must be greater than 0.`).
+
+### `utils.next()`
+
+- **`chaca.utils.next()` returns a pseudo-random number in `[0, 1)`**, the same source every module draws from. Use it instead of `Math.random()` in your own field functions, so they draw from Chaca's randomness too.
+
+## Fix
+
+- **A `probability` field did not respect small chances.** It picked from a pool of 10 slots shared in proportion to each option's `chance`, and every option with a `chance` above 0 got at least one slot. An option declared with `chance: 0.001` next to one with `0.999` came out about 9% of the time instead of 0.1%. It now picks by the exact cumulative weight. Each `chance` is a relative weight: the chances do not need to add up to 1, and the one picked is `chance / sum(every chance)`.
+
 # chaca@2.3.1
 
 ## Performance
